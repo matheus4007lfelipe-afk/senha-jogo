@@ -827,10 +827,11 @@
                         </div>
                     </div>
 
-                    <div id="mpCreatedRoomBox" class="hidden pt-1 border-t border-white/10 flex items-center justify-between px-1">
+                    <div id="mpCreatedRoomBox" class="pt-1.5 border-t border-white/10 flex items-center justify-between gap-2 px-1">
                         <span class="text-[8px] text-zinc-400">SALA:</span>
                         <span id="mpRoomCodeDisplay" class="text-xs font-bold tracking-widest text-cyan-400 select-all">----</span>
-                        <span class="text-[8px] text-amber-400 animate-pulse">AGUARDANDO...</span>
+                        <span id="mpRoomStateLabel" class="text-[8px] text-zinc-500">NENHUMA</span>
+                        <button type="button" onclick="copyMpRoomCode()" class="btn-dw px-2 py-0.5 text-[8px] font-bold text-cyan-300 border-cyan-500/30">COPIAR</button>
                     </div>
 
                     <button onclick="leaveMultiplayerLobby()" class="btn-dw w-full py-1.5 text-[10px] font-bold uppercase">VOLTAR AO MENU</button>
@@ -1660,7 +1661,7 @@
             state.playerSecret = [...state.chosenTemp];
             if (state.gameMode === 'mp') {
                 document.getElementById('chooseSubStatus').textContent = 'Senha enviada! Aguardando oponente...';
-                if (state.socket) state.socket.emit('set_secret', { roomCode: state.mpRoomCode, secret: state.playerSecret });
+                if (state.socket) state.socket.emit('room:set_secret', { roomCode: state.mpRoomCode, secret: state.playerSecret });
                 return;
             }
             startFreePlayMatch();
@@ -1668,7 +1669,7 @@
 
         function cancelSetupAndMenu() {
             if (state.gameMode === 'mp' && state.socket && state.mpRoomCode) {
-                state.socket.emit('leave_room', { roomCode: state.mpRoomCode });
+                state.socket.emit('room:leave', { roomCode: state.mpRoomCode });
             }
             state.gameMode = 'free';
             changeScreen('screen-menu');
@@ -1847,7 +1848,7 @@
                 state.currentGuess = [];
                 state.mpMyTurn = false;
                 updateTurnUI();
-                if (state.socket) state.socket.emit('submit_guess', { roomCode: state.mpRoomCode, guess: guessToSend });
+                if (state.socket) state.socket.emit('guess:submit', { roomCode: state.mpRoomCode, guess: guessToSend });
                 return;
             }
             if (!state.playerTurn) return;
@@ -2009,64 +2010,222 @@
                 container.appendChild(row);
             });
         }
+        let pendingCreateDigits = null;
+        let pendingJoinCode = null;
+        let pendingMpTimer = null;
+        let socketListenersBound = false;
+
+        function clearPendingMpActions() {
+            pendingCreateDigits = null;
+            pendingJoinCode = null;
+            if (pendingMpTimer) {
+                clearTimeout(pendingMpTimer);
+                pendingMpTimer = null;
+            }
+        }
+
+        function getMpPlayerName() {
+            const el = document.getElementById('profile-name');
+            return (el && el.value ? el.value.trim() : '') || 'OPERADOR 01';
+        }
+
+        function bindMultiplayerSocketEvents(socket) {
+            if (!socket || socketListenersBound) return;
+            socketListenersBound = true;
+
+            socket.on('connect', () => {
+                setMpBannerNotice('Conectado ao servidor online.', 'text-emerald-400');
+                if (pendingCreateDigits !== null) {
+                    const digits = pendingCreateDigits;
+                    clearPendingMpActions();
+                    socket.emit('room:create', { digits, playerName: getMpPlayerName() });
+                } else if (pendingJoinCode) {
+                    const code = pendingJoinCode;
+                    clearPendingMpActions();
+                    socket.emit('room:join', { roomCode: code, playerName: getMpPlayerName() });
+                }
+            });
+            socket.on('disconnect', (reason) => {
+                setMpBannerNotice(`Desconectado do servidor (${reason || 'conexão encerrada'}).`, 'text-red-400');
+            });
+            socket.on('connect_error', (err) => {
+                clearPendingMpActions();
+                const msg = err && err.message ? err.message : 'erro de rede/CORS';
+                setMpBannerNotice(`Falha ao conectar: ${msg}`, 'text-red-400');
+            });
+            socket.on('room:created', ({ roomCode }) => {
+                clearPendingMpActions();
+                state.mpRoomCode = roomCode;
+                state.mpIsHost = true;
+                document.getElementById('mpRoomCodeDisplay').textContent = roomCode;
+                const stateLabel = document.getElementById('mpRoomStateLabel');
+                if (stateLabel) {
+                    stateLabel.textContent = 'AGUARDANDO...';
+                    stateLabel.className = 'text-[8px] text-amber-400 animate-pulse';
+                }
+                document.getElementById('mpCreatedRoomBox').classList.remove('hidden');
+                setMpBannerNotice(`Sala ${roomCode} criada! Compartilhe o código com seu oponente.`, 'text-emerald-400');
+            });
+            socket.on('room:ready_for_secrets', ({ roomCode, digits, opponentName }) => {
+                clearPendingMpActions();
+                state.mpRoomCode = roomCode;
+                state.digits = digits || 4;
+                state.gameMode = 'mp';
+                state.chosenTemp = [];
+                document.getElementById('chooseHeaderTitle').textContent = `SALA ${roomCode} // VS ${opponentName || 'OPONENTE'}`;
+                document.getElementById('chooseSubStatus').textContent = 'Defina sua senha secreta para o duelo';
+                renderChooseUI();
+                changeScreen('screen-choose');
+            });
+            socket.on('game:start', ({ firstTurnId }) => {
+                state.gameMode = 'mp';
+                state.mpMyTurn = (firstTurnId === state.socket.id);
+                state.currentGuess = [];
+                state.gameOver = false;
+                document.getElementById('phaseHeaderTitle').textContent = `DUELO 1V1 // SALA ${state.mpRoomCode}`;
+                document.getElementById('opponentNameLabel').textContent = 'ADVERSÁRIO REMOTO';
+                document.getElementById('histPlayer').innerHTML = '';
+                document.getElementById('histAI').innerHTML = '';
+                setupGameBoardUI();
+                changeScreen('screen-game');
+                startTurnTimer();
+            });
+            socket.on('guess:your_result', ({ guess, bulls, cows }) => {
+                const codeStr = Array.isArray(guess) ? guess.join('') : String(guess || '');
+                appendHistory('histPlayer', codeStr, bulls, cows, true);
+                state.mpMyTurn = false;
+                resetTurnTimer();
+                updateTurnUI();
+            });
+            socket.on('guess:opponent_move', ({ guess, bulls, cows }) => {
+                const codeStr = Array.isArray(guess) ? guess.join('') : String(guess || '');
+                appendHistory('histAI', codeStr, bulls, cows, false);
+                state.mpMyTurn = true;
+                resetTurnTimer();
+                updateTurnUI();
+            });
+            socket.on('game:over', ({ winnerId, reason, opponentSecret }) => {
+                const won = winnerId === state.socket.id;
+                const secretStr = Array.isArray(opponentSecret) ? opponentSecret.join('') : String(opponentSecret || '----');
+                endMatch(won, reason || (won ? 'Você quebrou a senha do oponente!' : 'Seu oponente decifrou sua senha primeiro.'), secretStr);
+            });
+            socket.on('room:error', ({ message }) => {
+                clearPendingMpActions();
+                const stateLabel = document.getElementById('mpRoomStateLabel');
+                if (stateLabel && (!state.mpRoomCode)) {
+                    stateLabel.textContent = 'ERRO';
+                    stateLabel.className = 'text-[8px] text-red-400';
+                }
+                setMpBannerNotice(message || 'Erro no servidor.', 'text-red-400');
+            });
+        }
+
+        function ensureMultiplayerSocket() {
+            if (!SERVER_URL) {
+                setMpBannerNotice('Configure SERVER_URL para 1v1 online. Lista de amigos ativa (prévia).', 'text-amber-400');
+                return null;
+            }
+            if (typeof io !== 'function') {
+                setMpBannerNotice('Socket.IO não carregou (verifique bloqueio de CDN/rede).', 'text-red-400');
+                return null;
+            }
+            if (!state.socket) {
+                setMpBannerNotice('Conectando ao servidor DataWorks...', 'text-zinc-400');
+                state.socket = io(SERVER_URL, {
+                    transports: ['polling', 'websocket'],
+                    reconnectionAttempts: 4,
+                    timeout: 15000
+                });
+                bindMultiplayerSocketEvents(state.socket);
+            }
+            return state.socket;
+        }
+
         function openMultiplayerLobby() {
             changeScreen('screen-mp-lobby');
             renderMpFriendsList();
-            const banner = document.getElementById('mpStatusBanner');
-            if (!SERVER_URL) { banner.innerHTML = '<span class="text-amber-400">Configure SERVER_URL para 1v1 online. Lista de amigos ativa (prévia).</span>'; return; }
-            if (!state.socket) {
-                banner.textContent = 'Conectando ao servidor DataWorks...';
-                state.socket = io(SERVER_URL, { transports: ['websocket', 'polling'] });
-                state.socket.on('connect', () => { banner.innerHTML = '<span class="text-emerald-400">Conectado ao servidor online.</span>'; });
-                state.socket.on('disconnect', () => { banner.innerHTML = '<span class="text-red-400">Desconectado do servidor.</span>'; });
-                state.socket.on('room_created', ({ roomCode }) => {
-                    state.mpRoomCode = roomCode; state.mpIsHost = true;
-                    document.getElementById('mpRoomCodeDisplay').textContent = roomCode;
-                    document.getElementById('mpCreatedRoomBox').classList.remove('hidden');
-                });
-                state.socket.on('room_joined', ({ roomCode, digits }) => {
-                    state.mpRoomCode = roomCode; state.digits = digits || 4; state.gameMode = 'mp'; state.chosenTemp = [];
-                    document.getElementById('chooseHeaderTitle').textContent = `SALA ${roomCode} // ${state.digits} DÍGITOS`;
-                    document.getElementById('chooseSubStatus').textContent = 'Defina sua senha secreta para o duelo';
-                    renderChooseUI();
-                    changeScreen('screen-choose');
-                });
-                state.socket.on('match_start', ({ firstTurn }) => {
-                    state.gameMode = 'mp'; state.mpMyTurn = (firstTurn === state.socket.id); state.currentGuess = []; state.gameOver = false;
-                    document.getElementById('phaseHeaderTitle').textContent = `DUELO 1V1 // SALA ${state.mpRoomCode}`;
-                    document.getElementById('opponentNameLabel').textContent = 'ADVERSÁRIO REMOTO';
-                    document.getElementById('histPlayer').innerHTML = '';
-                    document.getElementById('histAI').innerHTML = '';
-                    setupGameBoardUI();
-                    changeScreen('screen-game');
-                    startTurnTimer();
-                });
-                state.socket.on('guess_result', ({ playerId, guess, exact, partial, nextTurn }) => {
-                    const isMine = playerId === state.socket.id;
-                    appendHistory(isMine ? 'histPlayer' : 'histAI', guess.join(''), exact, partial, isMine);
-                    state.mpMyTurn = (nextTurn === state.socket.id);
-                    resetTurnTimer();
-                    updateTurnUI();
-                });
-                state.socket.on('match_over', ({ winnerId, secret }) => {
-                    const won = winnerId === state.socket.id;
-                    endMatch(won, won ? 'Você quebrou a senha do oponente!' : 'Seu oponente decifrou sua senha primeiro.', secret ? secret.join('') : '----');
-                });
-                state.socket.on('error_msg', ({ message }) => { banner.innerHTML = `<span class="text-red-400">${message}</span>`; });
+            const socket = ensureMultiplayerSocket();
+            if (socket && !socket.connected) {
+                socket.connect();
+            }
+        }
+        function copyMpRoomCode() {
+            const code = (document.getElementById('mpRoomCodeDisplay')?.textContent || '').trim();
+            if (!code || code === '----') {
+                setMpBannerNotice('Gere um código de sala primeiro.', 'text-amber-400');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code)
+                    .then(() => setMpBannerNotice(`Código ${code} copiado!`, 'text-emerald-400'))
+                    .catch(() => setMpBannerNotice(`Código da sala: ${code}`, 'text-cyan-300'));
+            } else {
+                setMpBannerNotice(`Código da sala: ${code}`, 'text-cyan-300');
             }
         }
         function createMultiplayerRoom() {
             SoundFX.click();
-            if (!state.socket || !state.socket.connected) { openMultiplayerLobby(); return; }
-            state.digits = parseInt(document.getElementById('mpCreateDigits').value, 10);
-            state.socket.emit('create_room', { digits: state.digits });
+            const digits = parseInt(document.getElementById('mpCreateDigits').value, 10) || 4;
+            state.digits = digits;
+            const stateLabel = document.getElementById('mpRoomStateLabel');
+            const codeDisplay = document.getElementById('mpRoomCodeDisplay');
+            if (codeDisplay && codeDisplay.textContent === '----') codeDisplay.textContent = '...';
+            if (stateLabel) {
+                stateLabel.textContent = 'GERANDO...';
+                stateLabel.className = 'text-[8px] text-amber-400 animate-pulse';
+            }
+            const socket = ensureMultiplayerSocket();
+            if (!socket) {
+                if (stateLabel) {
+                    stateLabel.textContent = 'SEM CONEXÃO';
+                    stateLabel.className = 'text-[8px] text-red-400';
+                }
+                return;
+            }
+            if (socket.connected) {
+                clearPendingMpActions();
+                setMpBannerNotice('Solicitando código da sala ao servidor...', 'text-cyan-300');
+                socket.emit('room:create', { digits, playerName: getMpPlayerName() });
+                return;
+            }
+            pendingJoinCode = null;
+            pendingCreateDigits = digits;
+            if (pendingMpTimer) clearTimeout(pendingMpTimer);
+            pendingMpTimer = setTimeout(() => {
+                if (pendingCreateDigits !== null) {
+                    clearPendingMpActions();
+                    if (stateLabel) {
+                        stateLabel.textContent = 'TIMEOUT';
+                        stateLabel.className = 'text-[8px] text-red-400';
+                    }
+                    setMpBannerNotice('Servidor demorou para responder (cold start/timeout). Tente novamente.', 'text-amber-400');
+                }
+            }, 20000);
+            setMpBannerNotice('Conectando ao servidor... a sala será criada automaticamente.', 'text-amber-400');
+            socket.connect();
         }
         function joinMultiplayerRoom() {
             SoundFX.click();
-            if (!state.socket || !state.socket.connected) { openMultiplayerLobby(); return; }
             const code = document.getElementById('mpJoinCodeInput').value.trim().toUpperCase();
             if (!code) return;
-            state.socket.emit('join_room', { roomCode: code });
+            const socket = ensureMultiplayerSocket();
+            if (!socket) return;
+            if (socket.connected) {
+                clearPendingMpActions();
+                socket.emit('room:join', { roomCode: code, playerName: getMpPlayerName() });
+                return;
+            }
+            pendingCreateDigits = null;
+            pendingJoinCode = code;
+            if (pendingMpTimer) clearTimeout(pendingMpTimer);
+            pendingMpTimer = setTimeout(() => {
+                if (pendingJoinCode !== null) {
+                    clearPendingMpActions();
+                    setMpBannerNotice('Servidor demorou para responder (cold start/timeout). Tente novamente.', 'text-amber-400');
+                }
+            }, 20000);
+            setMpBannerNotice('Conectando ao servidor... entrando na sala automaticamente.', 'text-amber-400');
+            socket.connect();
         }
         function leaveMultiplayerLobby() { changeScreen('screen-menu'); }
 
@@ -2083,7 +2242,7 @@
         function confirmExitGame() {
             SoundFX.erase(); triggerHaptic(24); clearInterval(state.timerInterval); state.gameOver = true;
             document.getElementById('exitConfirmModal').classList.add('hidden');
-            if (state.gameMode === 'mp' && state.socket && state.mpRoomCode) state.socket.emit('leave_room', { roomCode: state.mpRoomCode });
+            if (state.gameMode === 'mp' && state.socket && state.mpRoomCode) state.socket.emit('room:leave', { roomCode: state.mpRoomCode });
             changeScreen('screen-menu');
         }
         function openExtractedTestFile() {
