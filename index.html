@@ -2,1078 +2,2212 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SENHA - Wireframe & Multiplayer Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SENHA // IMPÉRIO DATAWORKS — PROTOCOLO CORVUS</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Biblioteca cliente do Socket.io para comunicação em tempo real -->
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
-        
-        body {
-            font-family: 'Courier Prime', monospace;
-            background-color: #000;
-            color: #fff;
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+        :root {
+            --bg-void: #050607;
+            --bg-panel: #0a0c0e;
+            --bg-card: #0e1114;
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --border-bright: rgba(255, 255, 255, 0.45);
+            --emerald: #34d399;
+            --emerald-dim: rgba(52, 211, 153, 0.18);
+            --crimson: #ef4444;
+            --crimson-dim: rgba(239, 68, 68, 0.18);
+            --amber: #f59e0b;
+            --amber-dim: rgba(245, 158, 11, 0.18);
+            --font-scale: 1;
+            --num-scale: 1;
         }
-        .border-wireframe { border: 1px solid #fff; }
-        .border-red-wire { border: 1px solid #ff3333; color: #ff3333; }
-        .border-green-wire { border: 1px solid #33ff33; color: #33ff33; }
-        .border-cyan-wire { border: 1px solid #33ccff; color: #33ccff; }
-        .btn-retro {
+
+        html {
+            font-size: calc(16px * var(--font-scale));
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-void);
+            color: #e4e4e7;
+            min-height: 100dvh;
+            height: 100dvh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            background-image:
+                radial-gradient(circle at 50% 45%, rgba(20, 26, 30, 0.45) 0%, rgba(3, 4, 5, 0.98) 85%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.018) 0px,
+                    rgba(255, 255, 255, 0.018) 1px,
+                    transparent 1px,
+                    transparent 3px
+                );
+        }
+
+        /* Contêiner fixo no formato Android */
+        #app-shell {
+            width: 100%;
+            max-width: 460px;
+            height: 100dvh;
+            margin: 0 auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        #app-inner {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Cartões e bordas táticas */
+        .dw-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+        }
+
+        .dw-red {
+            background: rgba(20, 8, 8, 0.55);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            border-radius: 4px;
+        }
+
+        .dw-green {
+            background: rgba(8, 22, 16, 0.55);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+            border-radius: 4px;
+        }
+
+        .dw-amber {
+            background: rgba(24, 16, 6, 0.55);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+            border-radius: 4px;
+        }
+
+        .btn-dw {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(14, 17, 20, 0.9);
+            color: #f4f4f5;
+            border-radius: 4px;
+            transition: all 0.14s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .btn-dw:hover:not(:disabled) {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-dw:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-dw-primary {
             border: 1px solid #fff;
-            background: transparent;
-            color: #fff;
-            transition: all 0.15s ease-in-out;
+            background: #f4f4f5;
+            color: #050607;
+            border-radius: 4px;
+            transition: all 0.14s ease;
             cursor: pointer;
         }
-        .btn-retro:hover:not(:disabled) {
-            background: #fff;
-            color: #000;
+
+        .btn-dw-primary:hover:not(:disabled) {
+            background: #d4d4d8;
         }
+
+        /* Logo SENHA com números sumindo */
+        .logo-digit-box {
+            width: 48px;
+            height: 48px;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-size: calc(1.5rem * var(--num-scale));
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.02);
+            transition: opacity 0.6s ease, filter 0.6s ease, border-color 0.6s ease;
+        }
+
+        .logo-digit-box.fading {
+            opacity: 0.08;
+            filter: blur(2px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .logo-title-serif {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.42em;
+            padding-left: 0.42em;
+        }
+
+        /* Indicador pulsante discreto */
+        @keyframes subtlePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.85); }
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            display: inline-block;
+            animation: subtlePulse 1.8s infinite ease-in-out;
+        }
+
+        /* Fundo pontilhado da Linha do Tempo Forense */
+        .forensic-bg {
+            background-color: #07090b;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+
+        /* Teclado numérico unificado (formato proporcional e confortável) */
+        .keypad-btn {
+            background: #101418;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 6px;
+            color: #f4f4f5;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.1s, transform 0.08s, border-color 0.1s;
+            width: 99%;
+            height: 75px;
+            font-size: calc(1.15rem * var(--num-scale));
+        }
+
+        .keypad-btn:hover:not(:disabled) {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: #171c22;
+        }
+
+        .keypad-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            background: #222932;
+        }
+
+        .keypad-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        /* Teclado do modo Fases: compacto e independente dos demais modos */
+        #phasePad {
+            width: min(220px, calc(100vw - 24px));
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        #phasePad .keypad-btn {
+            width: 100%;
+            min-width: 0;
+            height: 52px;
+            font-size: calc(1.05rem * var(--num-scale));
+        }
+
+        #phasePad .keypad-btn.keypad-locked {
+            opacity: 0.22;
+            background: #090b0d;
+            border-color: rgba(255, 255, 255, 0.08);
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 380px) {
+            #phasePad {
+                width: min(196px, calc(100vw - 20px));
+                gap: 4px;
+            }
+
+            #phasePad .keypad-btn {
+                height: 47px;
+            }
+        }
+
+        .keypad-btn-erase {
+            background: rgba(28, 10, 10, 0.85);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fca5a5;
+        }
+
+        .keypad-btn-erase:hover:not(:disabled) {
+            background: rgba(50, 14, 14, 0.95);
+            border-color: #ef4444;
+        }
+
+        .keypad-btn-send {
+            background: rgba(10, 30, 22, 0.85);
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #6ee7b7;
+        }
+
+        .keypad-btn-send:hover:not(:disabled) {
+            background: rgba(14, 48, 34, 0.95);
+            border-color: #34d399;
+        }
+
+        /* Botão de Pausa Compacto (apenas ícone ⏸) */
+        .pause-icon-btn {
+            width: 28px;
+            height: 26px;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            background: rgba(24, 16, 6, 0.65);
+            color: #fbbf24;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            flex-shrink: 0;
+        }
+
+        .pause-icon-btn:hover {
+            border-color: #fbbf24;
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .digit-box-sm { font-size: calc(0.875rem * var(--num-scale)); }
+        .digit-box-md { font-size: calc(1rem * var(--num-scale)); }
+        .digit-box-lg { font-size: calc(1.125rem * var(--num-scale)); }
+        .digit-box-xl { font-size: calc(1.25rem * var(--num-scale)); }
+        .annot-cell-num { font-size: calc(0.7rem * var(--num-scale)); }
+        .hist-num { font-size: calc(0.65rem * var(--num-scale)); }
+
+        /* Slider de volume tático */
+        input[type="range"].dw-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"].dw-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #34d399;
+            border: 1px solid #fff;
+            cursor: pointer;
+        }
+
+        input[type="range"].dw-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #34d399;
+            border: 1px solid #fff;
+            cursor: pointer;
+        }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Estilos exclusivos do Modal Vitória / Derrota (Terminal Forense) */
+        .go-bracket-btn {
+            position: relative;
+        }
+        .go-bracket-btn::before,
+        .go-bracket-btn::after {
+            content: "";
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: currentColor;
+            border-style: solid;
+            pointer-events: none;
+        }
+        .go-bracket-btn::before {
+            top: -1px;
+            left: -1px;
+            border-width: 1.5px 0 0 1.5px;
+        }
+        .go-bracket-btn::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 1.5px 1.5px 0;
+        }
+        .go-digit-box {
+            width: 44px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: calc(1.4rem * var(--num-scale));
+            font-weight: 700;
+            border-radius: 3px;
+            background: rgba(8, 11, 14, 0.92);
+        }
+        .go-digit-box.victory {
+            border: 1.5px solid #34d399;
+            color: #6ee7b7;
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.22), inset 0 0 8px rgba(52, 211, 153, 0.12);
+        }
+        .go-digit-box.defeat {
+            border: 1.5px solid rgba(239, 68, 68, 0.65);
+            color: #fca5a5;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.15), inset 0 0 8px rgba(239, 68, 68, 0.08);
+        }
+        .go-segmented-bar {
+            height: 11px;
+            flex: 1;
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            background: #06090c;
+            padding: 2px;
+        }
+        .go-segmented-fill {
+            height: 100%;
+            width: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                #34d399 0px,
+                #34d399 5px,
+                transparent 5px,
+                transparent 8px
+            );
+        }
+
+        /* ============================================================
+           LAYOUT ANDROID
+        ============================================================ */
+        .game-layout-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .status-strip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+    
+        /* CORREÇÃO DEFINITIVA: teclado principal do modo HUMANO VS IA */
+        #guessPad {
+            width: 180px !important;
+            max-width: calc(100vw - 24px) !important;
+            margin: 8px auto !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 5px !important;
+        }
+
+        #guessPad .keypad-btn {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 46px !important;
+            font-size: 18px !important;
+        }
+
+        @media (max-width: 380px) {
+            #guessPad {
+                width: 165px !important;
+                gap: 4px !important;
+            }
+
+            #guessPad .keypad-btn {
+                height: 42px !important;
+                font-size: 16px !important;
+            }
+        }
+
     </style>
 </head>
-<body class="h-screen flex items-center justify-center p-2 overflow-hidden select-none bg-black">
+<body>
 
-    <div class="w-full max-w-md h-full max-h-[850px] flex flex-col relative">
-        
-        <!-- ================= 1. MENU PRINCIPAL ================= -->
-        <div id="screen-menu" class="flex flex-col items-center justify-center h-full space-y-4">
-            <h1 class="text-5xl font-bold tracking-widest mb-6 px-15 py-3">SENHA</h1>
-            <button onclick="openFasesMenu()" class="btn-retro w-72 py-3 text-lg font-bold bg-white text-black">MODO FASES</button>
-            <button onclick="startSetupFreePlay()" class="btn-retro w-72 py-3 text-lg font-bold">HUMANO VS IA</button>
-            <button onclick="openMultiplayerLobby()" class="btn-retro w-72 py-3 text-lg font-bold border-cyan-wire">MULTIPLAYER 1V1</button>
-            <button onclick="changeScreen('screen-config')" class="btn-retro w-72 py-3 text-lg font-bold">CONFIGURAÇÕES</button>
-            <button onclick="changeScreen('screen-perfil')" class="btn-retro w-72 py-3 text-lg font-bold">PERFIL</button>
+    <div id="app-shell">
+        <div id="app-inner" class="flex flex-col relative min-h-0">
+
+            <!-- CABEÇALHO CORPORATIVO DISCRETO (IMPÉRIO DATAWORKS) -->
+            <header class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2 shrink-0 text-[9px] text-zinc-500 tracking-wider">
+                <div id="corvusLogo" class="flex items-center space-x-2 cursor-pointer select-none" role="button" tabindex="0" aria-label="Reproduzir efeito sonoro do terminal" title="CORVUS // SINAL DE TERMINAL" onclick="playLogoGlitch()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playLogoGlitch();}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="text-zinc-400 shrink-0">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                        <line x1="12" y1="2" x2="12" y2="22"></line>
+                        <line x1="3" y1="7" x2="21" y2="17"></line>
+                        <line x1="21" y1="7" x2="3" y2="17"></line>
+                    </svg>
+                    <div class="leading-tight">
+                        <div class="text-zinc-300 font-bold">IMPÉRIO DATAWORKS // TERMINAL RESTRITO</div>
+                        <div id="corvusStatusLine" class="text-[8px] text-zinc-500">PROTOCOLO CORVUS // SESSÃO MONITORADA</div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span id="layoutBadge" class="border border-white/15 px-1.5 py-0.5 rounded text-[8px] text-zinc-400">TERMINAL ONLINE</span>
+                    <span class="pulse-dot bg-emerald-400"></span>
+                </div>
+            </header>
+
+            <!-- ================= 1. MENU PRINCIPAL ================= -->
+            <div id="screen-menu" class="flex flex-col items-center justify-between flex-1 py-2 min-h-0">
+                <div class="flex-1 flex flex-col items-center justify-center w-full">
+                    <div id="logoTrigger" onclick="scrambleLogoOnce()" class="flex flex-col items-center cursor-pointer group" title="Sequência ativa">
+                        <div class="flex space-x-2.5 mb-3">
+                            <div id="logoBox0" class="logo-digit-box">2</div>
+                            <div id="logoBox1" class="logo-digit-box">9</div>
+                            <div id="logoBox2" class="logo-digit-box">5</div>
+                            <div id="logoBox3" class="logo-digit-box">1</div>
+                        </div>
+                        <div class="w-56 h-[1px] bg-white/80 mb-2.5"></div>
+                        <h1 class="logo-title-serif text-3xl sm:text-4xl font-bold text-white">SENHA</h1>
+                        <p class="text-[9px] text-zinc-500 tracking-[0.25em] mt-2">ACESSO RESTRITO // NÍVEL 04</p>
+                    </div>
+
+                    <div class="w-full max-w-xs flex flex-col space-y-2.5 mt-6">
+                        <button onclick="openFasesMenu()" class="btn-dw-primary w-full py-2.5 px-4 flex flex-col items-center">
+                            <span class="text-sm font-bold tracking-widest">MODO FASES</span>
+                            <span class="text-[9px] opacity-70 tracking-wider">DOSSIÊ CORVUS // ARQ-01 A 30</span>
+                        </button>
+                        <button onclick="openFreePlaySetup()" class="btn-dw w-full py-2.5 px-4 flex flex-col items-center">
+                            <span class="text-sm font-bold tracking-widest">HUMANO VS IA</span>
+                            <span class="text-[9px] text-zinc-400 tracking-wider">[ PROTOCOLO CORVUS ]</span>
+                        </button>
+                        <button onclick="openMultiplayerLobby()" class="btn-dw w-full py-2.5 px-4 flex flex-col items-center border-cyan-500/40">
+                            <span class="text-sm font-bold tracking-widest text-cyan-300">MULTIPLAYER 1V1</span>
+                            <span class="text-[9px] text-cyan-500/80 tracking-wider">[ CONEXÃO REMOTA ]</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button onclick="changeScreen('screen-config')" class="btn-dw py-2.5 text-xs font-bold tracking-wider">CONFIGURAÇÕES</button>
+                            <button onclick="changeScreen('screen-perfil')" class="btn-dw py-2.5 text-xs font-bold tracking-wider">PERFIL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="text-center text-[8px] text-zinc-600 tracking-wider pt-2 shrink-0">
+                    SISTEMA MONITORADO PELA IMPÉRIO DATAWORKS. NÃO COMPARTILHE AS SEQUÊNCIAS.
+                </footer>
+            </div>
+
+            <!-- ================= 1B. PRÉ-CONFIGURAÇÃO HUMANO VS IA ================= -->
+            <div id="screen-ia-setup" class="hidden flex-1 flex flex-col items-center justify-center space-y-5 text-center py-2">
+                <h2 class="text-lg font-bold tracking-widest border-b border-white/20 pb-1 px-6">HUMANO VS IA // CORVUS</h2>
+
+                <div class="space-y-2 w-full max-w-xs">
+                    <p class="text-xs font-bold tracking-widest text-zinc-300">NÍVEL DA IA (CORVUS)</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDifficulty(1)" id="dif1">FÁCIL</button>
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDifficulty(2)" id="dif2">MÉDIO</button>
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDifficulty(3)" id="dif3">DIFÍCIL</button>
+                    </div>
+                </div>
+
+                <div class="space-y-2 w-full max-w-xs">
+                    <p class="text-xs font-bold tracking-widest text-zinc-300">QUANTIDADE DE DÍGITOS</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDigits(3)" id="d3">3 DÍGITOS</button>
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDigits(4)" id="d4">4 DÍGITOS</button>
+                        <button class="btn-dw py-2 text-xs font-bold" onclick="setDigits(5)" id="d5">5 DÍGITOS</button>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-xs flex flex-col space-y-2.5 pt-2">
+                    <button onclick="startSetupFreePlay()" class="btn-dw-primary w-full py-2.5 text-xs font-bold tracking-widest">AVANÇAR PARA SENHA →</button>
+                    <button onclick="changeScreen('screen-menu')" class="btn-dw w-full py-2 text-xs font-bold">VOLTAR</button>
+                </div>
+            </div>
+
+            <!-- ================= 2. MODO FASES (LINHA DO TEMPO FORENSE) ================= -->
+            <div id="screen-fases" class="hidden flex-1 flex flex-col items-center justify-between py-1 min-h-0">
+                <div class="text-center w-full shrink-0 mb-1.5">
+                    <h2 class="text-base sm:text-lg font-bold tracking-widest text-white">ARQUIVOS DE TESTE</h2>
+                    <p class="text-[9px] text-zinc-400">Decifre o código anterior para liberar o próximo nível e extrair pistas.</p>
+                </div>
+
+                <div id="forensic-timeline-scroll" class="w-full flex-1 overflow-y-auto no-scrollbar forensic-bg border border-white/15 rounded p-3 relative min-h-0">
+                    <div id="forensic-timeline-container" class="relative w-full max-w-md mx-auto py-2">
+                        <div class="absolute left-1/2 top-0 bottom-0 w-[1.5px] -translate-x-1/2 bg-white/15 pointer-events-none"></div>
+                        <div id="forensic-nodes-list" class="space-y-3 relative z-10"></div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3 w-full justify-center items-center shrink-0 pt-2">
+                    <button onclick="resetFasesProgress()" class="text-[10px] border border-zinc-800 text-zinc-500 px-3 py-2 rounded hover:border-red-500/60 hover:text-red-400 cursor-pointer">RESETAR DADOS</button>
+                    <button onclick="changeScreen('screen-menu')" class="btn-dw px-8 py-2 text-xs font-bold">VOLTAR</button>
+                </div>
+            </div>
+
+            <!-- ================= 3. PERFIL ================= -->
+            <div id="screen-perfil" class="hidden flex-1 flex flex-col items-center justify-center space-y-5 py-2">
+                <h2 class="text-lg font-bold tracking-widest border-b border-white/20 pb-1 px-6">REGISTRO DO OPERADOR</h2>
+                <div class="w-20 h-20 dw-panel rounded-full flex items-center justify-center relative">
+                    <span class="text-[10px] text-zinc-400 font-bold tracking-widest">#4007</span>
+                    <span class="pulse-dot bg-emerald-400 absolute bottom-1 right-1"></span>
+                </div>
+                <div class="w-full max-w-xs">
+                    <label class="block text-[10px] mb-1 tracking-widest text-zinc-400 text-center">IDENTIFICAÇÃO</label>
+                    <input type="text" id="profile-name" value="OPERADOR 01" onchange="saveProfileName()" class="w-full dw-panel px-3 py-2 text-white outline-none font-bold text-center text-sm focus:border-white">
+                </div>
+                <div class="flex space-x-4">
+                    <div class="text-center dw-panel p-3 w-28">
+                        <span id="statWins" class="block text-2xl font-bold text-emerald-400">0</span>
+                        <span class="text-[9px] text-zinc-400 tracking-wider">VITÓRIAS</span>
+                    </div>
+                    <div class="text-center dw-panel p-3 w-28">
+                        <span id="statRate" class="block text-2xl font-bold text-white" data-games="0">0%</span>
+                        <span class="text-[9px] text-zinc-400 tracking-wider">EFICIÊNCIA</span>
+                    </div>
+                </div>
+                <button onclick="changeScreen('screen-menu')" class="btn-dw px-10 py-2.5 text-xs font-bold">VOLTAR</button>
+            </div>
+
+            <!-- ================= 4. CONFIGURAÇÕES ================= -->
+            <div id="screen-config" class="hidden flex-1 flex flex-col justify-between py-1.5 text-center min-h-0">
+                <h2 class="text-base font-bold tracking-widest border-b border-white/20 pb-1.5 shrink-0">PARÂMETROS DO TERMINAL</h2>
+
+                <div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 py-2 px-0.5 flex flex-col items-center min-h-0">
+                    <div class="dw-panel p-2.5 space-y-1.5 w-full max-w-xs">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] font-bold tracking-widest text-zinc-300">TAMANHO DAS LETRAS</p>
+                            <span id="fontScaleLabel" class="text-[9px] text-emerald-400 font-bold">100%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setFontScale('normal')" id="fscale-normal">PADRÃO</button>
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setFontScale('large')" id="fscale-large">GRANDE</button>
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setFontScale('xlarge')" id="fscale-xlarge">EXTRA</button>
+                        </div>
+                    </div>
+
+                    <div class="dw-panel p-2.5 space-y-1.5 w-full max-w-xs">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] font-bold tracking-widest text-zinc-300">TAMANHO DOS NÚMEROS</p>
+                            <span id="numScaleLabel" class="text-[9px] text-emerald-400 font-bold">100%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setNumberScale('normal')" id="nscale-normal">PADRÃO</button>
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setNumberScale('large')" id="nscale-large">GRANDE</button>
+                            <button class="btn-dw py-1.5 text-[11px] font-bold" onclick="setNumberScale('xlarge')" id="nscale-xlarge">EXTRA</button>
+                        </div>
+                        <p class="text-[8.5px] text-zinc-500">Ajusta teclado numérico e caixas de senha.</p>
+                    </div>
+
+                    <div class="dw-panel p-2.5 space-y-2 w-full max-w-xs">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] font-bold tracking-widest text-zinc-300">EFEITOS SONOROS (SFX)</p>
+                            <button id="sfxToggleBtn" onclick="toggleSfx()" class="dw-green px-2.5 py-0.5 text-[10px] font-bold cursor-pointer">LIGADO</button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[8.5px] text-zinc-400 shrink-0">VOL</span>
+                            <input id="sfxVolumeSlider" type="range" min="0" max="100" value="35" oninput="setSfxVolume(this.value)" class="dw-slider">
+                            <span id="sfxVolumeValue" class="text-[9px] text-zinc-300 font-bold w-8 text-right shrink-0">35%</span>
+                        </div>
+                    </div>
+
+                    <div class="dw-panel p-2.5 space-y-1.5 w-full max-w-xs">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] font-bold tracking-widest text-zinc-300">AMBIENTE SONORO</p>
+                                <p class="text-[8.5px] text-zinc-500">Ruído eletrônico discreto do terminal.</p>
+                            </div>
+                            <button id="ambientToggleBtn" onclick="toggleAmbient()" class="dw-green px-2.5 py-0.5 text-[10px] font-bold cursor-pointer">LIGADO</button>
+                        </div>
+                    </div>
+
+                    <div class="dw-panel p-2.5 space-y-1.5 w-full max-w-xs">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] font-bold tracking-widest text-zinc-300">VIBRAÇÃO (HAPTIC)</p>
+                            <button id="hapticToggleBtn" onclick="toggleHaptic()" class="dw-green px-2.5 py-0.5 text-[10px] font-bold cursor-pointer">LIGADO</button>
+                        </div>
+                        <p id="hapticHint" class="text-[8.5px] text-zinc-500 text-left">Resposta tátil ao digitar, enviar e receber alertas.</p>
+                    </div>
+                </div>
+
+                <div class="pt-1.5 shrink-0 flex justify-center">
+                    <button onclick="returnFromConfig()" class="btn-dw-primary w-full max-w-xs py-2.5 text-xs font-bold">SALVAR E VOLTAR</button>
+                </div>
+            </div>
+
+            <!-- ================= 5. TELA DE DEFINIR SENHA ================= -->
+            <div id="screen-choose" class="hidden flex-1 flex flex-col items-center justify-between py-2 min-h-0">
+                <div id="chooseHeaderTitle" class="dw-panel px-8 py-1.5 font-bold tracking-widest text-xs text-zinc-200 text-center w-full">HUMANO VS IA</div>
+
+                <div class="text-center space-y-2 flex-1 flex flex-col justify-center items-center w-full min-h-0">
+                    <h3 class="text-base font-bold tracking-widest text-white">DEFINA SUA SENHA SECRETA</h3>
+                    <p id="chooseSubStatus" class="text-[10px] text-zinc-400">Dígitos de 1 a 9 (sem repetição)</p>
+                    <div id="chosenBoxes" class="flex space-x-2.5 my-2"></div>
+                    <div id="choosePad" class="grid grid-cols-3 gap-2 w-[240px] max-w-full mx-auto"></div>
+                </div>
+
+                <div class="w-full max-w-xs flex flex-col items-center space-y-2 shrink-0">
+                    <button onclick="cancelSetupAndMenu()" class="btn-dw w-full py-2 text-[11px] font-bold uppercase">VOLTAR AO MENU</button>
+                </div>
+            </div>
+
+            <!-- ================= 6. TELA DO JOGO (HUMANO VS IA & MULTIPLAYER) ================= -->
+            <div id="screen-game" class="hidden flex-1 flex flex-col justify-between space-y-1.5 text-xs min-h-0">
+
+                <!-- TOPO: MODO + CRONÔMETRO + PAUSA COMPACTA -->
+                <div id="gameTopBar" class="dw-panel py-1.5 px-2.5 font-bold tracking-widest shrink-0 flex justify-between items-center gap-2">
+                    <span id="phaseHeaderTitle" class="text-[11px] text-zinc-200 truncate">IA VS JOGADOR</span>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span class="text-[9px] text-zinc-500">TEMPO</span>
+                        <span id="gameTimer" class="text-[11px] text-amber-400">01:00</span>
+                        <button onclick="openPauseModal()" class="pause-icon-btn" title="Pausar" aria-label="Pausar">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FAIXA COMPACTA: ADVERSÁRIO + SUA SENHA -->
+                <div class="status-strip-grid shrink-0">
+                    <div class="dw-red p-1.5 flex flex-col items-center relative">
+                        <span class="absolute top-1 right-1.5 text-[9px] text-red-400">⚠</span>
+                        <span id="opponentNameLabel" class="text-[9px] text-red-400 font-bold tracking-widest mb-1">ADVERSÁRIO</span>
+                        <div id="adversaryBoxes" class="flex space-x-1.5 text-red-300 font-bold"></div>
+                    </div>
+                    <div class="dw-green p-1.5 flex flex-col items-center">
+                        <span class="text-[9px] text-emerald-400 font-bold tracking-widest mb-1">SUA SENHA</span>
+                        <div id="playerSecretBoxes" class="flex space-x-1.5 text-emerald-300 font-bold"></div>
+                    </div>
+                </div>
+
+                <!-- ÁREA PRINCIPAL DO JOGO -->
+                <div class="game-layout-grid">
+
+                    <!-- COLUNA PRINCIPAL (INPUT + HISTÓRICO/NOTAS + TECLADO) -->
+                    <div class="flex flex-col space-y-1.5 flex-1 min-h-0">
+
+                        <!-- SEU LANCE -->
+                        <div class="dw-panel p-2 flex flex-col items-center justify-center shrink-0 relative">
+                            <span id="turnPulseDot" class="pulse-dot bg-emerald-400 absolute top-2 right-2"></span>
+                            <span class="text-[9px] text-zinc-400 font-bold tracking-widest">SEU LANCE</span>
+                            <span id="turnIndicatorText" class="text-[10px] text-emerald-400 font-bold tracking-wider mb-1">SUA VEZ!</span>
+                            <div id="guessBoxes" class="flex justify-center items-center space-x-2"></div>
+                        </div>
+
+                        <!-- BARRA DE ABAS (LANCES / NOTAS) -->
+                        <div class="grid grid-cols-2 gap-1.5 shrink-0">
+                            <div class="dw-green py-1 px-2 text-center text-[9px] font-bold tracking-wider flex items-center justify-center space-x-1">
+                                <span>≡</span>
+                                <span id="tabMovesCount">LANCES (0)</span>
+                            </div>
+                            <div class="dw-panel py-1 px-2 text-center text-[9px] font-bold tracking-wider text-zinc-400 flex items-center justify-center space-x-1">
+                                <span>📋</span>
+                                <span>NOTAS (ANOTAÇÕES)</span>
+                            </div>
+                        </div>
+
+                        <!-- HISTÓRICO (ALTERNA POR VEZ) + GRADE DE ANOTAÇÕES AO LADO -->
+                        <div class="dw-panel p-1.5 flex-1 flex flex-col min-h-0">
+                            <div class="grid grid-cols-3 gap-2 flex-1 min-h-0">
+                                <!-- HISTÓRICO DINÂMICO (2/3) -->
+                                <div class="col-span-2 flex flex-col min-h-0 border-r border-white/10 pr-1.5">
+                                    <div class="flex items-center justify-between border-b border-white/10 pb-0.5 mb-1 shrink-0">
+                                        <span id="historyPanelTitle" class="text-[8.5px] text-zinc-200 font-bold tracking-wider">HISTÓRICO DE LANCES</span>
+                                        <span class="text-[7.5px] text-zinc-500">ORDEM</span>
+                                    </div>
+                                    <div id="histPlayer" class="space-y-1 text-zinc-300 overflow-y-auto no-scrollbar flex-1"></div>
+                                    <div id="histAI" class="hidden space-y-1 text-red-300 overflow-y-auto no-scrollbar flex-1"></div>
+                                </div>
+
+                                <!-- NOTAS / ANOTAÇÕES (1/3) -->
+                                <div class="col-span-1 flex flex-col min-h-0">
+                                    <div class="text-[8px] text-zinc-300 font-bold text-center border-b border-white/10 pb-0.5 mb-1 shrink-0">NOTAS</div>
+                                    <div class="grid grid-cols-3 gap-1 w-full my-auto" id="annotGrid"></div>
+                                </div>
+                            </div>
+                            <div id="historyTurnNotice" class="mt-1 pt-1 border-t border-white/10 text-[8px] text-emerald-400/90 tracking-wider shrink-0 flex items-center space-x-1">
+                                <span class="pulse-dot bg-emerald-400"></span>
+                                <span>SUA VEZ: EXIBINDO APENAS SEUS LANCES &amp; ANOTAÇÕES</span>
+                            </div>
+                        </div>
+
+                        <!-- TECLADO NUMÉRICO (1-9 + APAGAR/0/ENVIAR INTEGRADOS) -->
+                        <div class="shrink-0 pt-0.5">
+                            <div class="grid grid-cols-3 gap-1.5 w-[240px] max-w-full mx-auto" id="guessPad"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 7. TELA DO MODO FASES (PADRÃO UNIFICADO) ================= -->
+            <div id="screen-game-phase" class="hidden flex-1 flex flex-col justify-between space-y-1.5 text-xs min-h-0">
+
+                <!-- TOPO: FASE + POOL + PAUSA COMPACTA -->
+                <div class="dw-panel py-1.5 px-2.5 font-bold tracking-widest text-xs text-white shrink-0 flex justify-between items-center gap-2">
+                    <span id="phaseTitleDisplay" class="truncate text-[11px]">ARQ-01 // 2 DÍGITOS</span>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span id="phasePoolBadge" class="text-[9px] text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded">POOL: 1–4</span>
+                        <button onclick="openPauseModal()" class="pause-icon-btn" title="Pausar" aria-label="Pausar">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CÓDIGO ALVO -->
+                <div class="dw-red p-1.5 text-center flex flex-col items-center shrink-0">
+                    <span class="text-[9px] text-red-400 font-bold tracking-widest mb-1">CÓDIGO ALVO (TOQUE PARA MARCAR)</span>
+                    <div id="phaseSecretBoxes" class="flex space-x-1.5"></div>
+                </div>
+
+                <!-- SEU LANCE -->
+                <div class="dw-panel p-2 text-center flex flex-col items-center shrink-0">
+                    <span class="text-[9px] font-bold tracking-widest text-zinc-400 mb-1">SEU LANCE</span>
+                    <div id="phaseGuessBoxes" class="flex space-x-2"></div>
+                </div>
+
+                <!-- HISTÓRICO -->
+                <div class="dw-panel p-1.5 flex-1 flex flex-col min-h-0">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-0.5 mb-1 shrink-0">
+                        <span class="text-[9px] text-emerald-400 font-bold tracking-wider">HISTÓRICO DE LANCES</span>
+                        <span class="text-[7.5px] text-zinc-500">P=POSIÇÃO & C=ACERTOS</span>
+                    </div>
+                    <div id="phaseHistPlayer" class="space-y-1 text-zinc-300 overflow-y-auto no-scrollbar flex-1"></div>
+                </div>
+
+                <!-- TECLADO COM ÍCONES DE APAGAR E ENVIAR -->
+                <div id="phasePad" class="shrink-0 pt-0.5"></div>
+            </div>
+
+            <!-- ================= 8. LOBBY MULTIPLAYER ================= -->
+            <div id="screen-mp-lobby" class="hidden flex-1 flex flex-col space-y-1.5 text-center min-h-0">
+                <div class="dw-panel px-3 py-1.5 font-bold tracking-widest text-xs text-cyan-300 w-full shrink-0">
+                    DUELO DE SENHAS 1V1
+                </div>
+
+                <div id="mpStatusBanner" class="text-[9px] text-zinc-400 dw-panel px-2.5 py-1.5 w-full shrink-0">
+                    Aguardando conexão com servidor...
+                </div>
+
+                <div class="dw-panel p-2 w-full space-y-1.5 shrink-0">
+                    <div class="grid grid-cols-2 gap-1.5 items-stretch">
+                        <div class="bg-[#07090b] border border-white/10 rounded p-1.5 flex flex-col justify-between space-y-1">
+                            <span class="text-[9px] font-bold tracking-wider text-white">CRIAR SALA</span>
+                            <div class="flex justify-center items-center space-x-1.5 text-[9px]">
+                                <span class="text-zinc-400">DÍG:</span>
+                                <select id="mpCreateDigits" class="bg-black border border-white/30 px-1.5 py-0.5 text-white font-bold rounded text-[10px]">
+                                    <option value="3">3</option>
+                                    <option value="4" selected>4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            <button onclick="createMultiplayerRoom()" class="btn-dw-primary w-full py-1.5 text-[9px] font-bold tracking-wider">GERAR CÓDIGO</button>
+                        </div>
+
+                        <div class="bg-[#07090b] border border-white/10 rounded p-1.5 flex flex-col justify-between space-y-1">
+                            <span class="text-[9px] font-bold tracking-wider text-white">ENTRAR EM SALA</span>
+                            <input type="text" id="mpJoinCodeInput" maxlength="5" placeholder="CÓDIGO" class="w-full bg-black border border-white/25 focus:border-white px-1.5 py-1 text-white outline-none font-bold text-center uppercase tracking-widest rounded text-[10px]">
+                            <button onclick="joinMultiplayerRoom()" class="btn-dw w-full py-1.5 text-[9px] font-bold text-cyan-300 border-cyan-500/40">ENTRAR</button>
+                        </div>
+                    </div>
+
+                    <div id="mpCreatedRoomBox" class="hidden pt-1 border-t border-white/10 flex items-center justify-between px-1">
+                        <span class="text-[8px] text-zinc-400">SALA:</span>
+                        <span id="mpRoomCodeDisplay" class="text-xs font-bold tracking-widest text-cyan-400 select-all">----</span>
+                        <span class="text-[8px] text-amber-400 animate-pulse">AGUARDANDO...</span>
+                    </div>
+
+                    <button onclick="leaveMultiplayerLobby()" class="btn-dw w-full py-1.5 text-[10px] font-bold uppercase">VOLTAR AO MENU</button>
+                </div>
+
+                <div class="dw-panel p-2 w-full flex-1 flex flex-col space-y-1.5 min-h-0 text-left">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-1 shrink-0">
+                        <span class="text-[9px] font-bold tracking-wider text-zinc-200">LISTA DE AMIGOS</span>
+                        <span class="text-[7.5px] text-amber-400/90 border border-amber-500/30 px-1.5 py-0.2 rounded">FUTURA VERSÃO</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1 shrink-0">
+                        <input type="text" id="mpFriendSearch" oninput="renderMpFriendsList()" placeholder="BUSCAR NA LISTA..." class="bg-black border border-white/20 focus:border-white/50 px-2 py-1 text-[9px] text-white outline-none rounded">
+                        <div class="flex space-x-1">
+                            <input type="text" id="mpFriendAddInput" onkeydown="if(event.key==='Enter') addMpFriend()" placeholder="NOVO OPERADOR..." class="w-full min-w-0 bg-black border border-white/20 focus:border-emerald-400/60 px-1.5 py-1 text-[9px] text-white outline-none rounded">
+                            <button onclick="addMpFriend()" class="dw-green px-2 py-1 text-[9px] font-bold shrink-0 cursor-pointer" title="Adicionar amigo">+</button>
+                        </div>
+                    </div>
+
+                    <div id="mpFriendsList" class="flex-1 overflow-y-auto no-scrollbar space-y-1 min-h-0"></div>
+                </div>
+            </div>
+
         </div>
+    </div>
 
-        <!-- ================= 2. MODO FASES ================= -->
-        <div id="screen-fases" class="hidden flex flex-col items-center justify-between h-full p-2">
-            <div class="text-center w-full">
-                <h2 class="text-2xl font-bold border-wireframe px-6 py-2 inline-block">SELECIONE A FASE</h2>
-                <p class="text-xs text-zinc-400 mt-2 font-mono">Vença a fase anterior para liberar a próxima.</p>
+    <!-- ================= MODAL DE DOSSIÊ / PISTA INTERATIVA ================= -->
+    <div id="clueModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs dw-panel p-5 flex flex-col space-y-3 shadow-2xl border-emerald-500/40">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span id="clueModalTag" class="text-[10px] font-bold tracking-widest text-emerald-400">[DADO EXTRAÍDO]</span>
+                <span class="pulse-dot bg-emerald-400"></span>
             </div>
-            <div id="fases-grid" class="grid grid-cols-3 gap-3 my-4 overflow-y-auto w-full max-w-sm max-h-[60vh] p-3 border border-zinc-700 no-scrollbar"></div>
-            <div class="flex space-x-4 w-full justify-center items-center">
-                <button onclick="resetFasesProgress()" class="text-xs border border-zinc-700 text-zinc-500 px-3 py-1 hover:border-red-500 hover:text-red-500">Resetar</button>
-                <button onclick="changeScreen('screen-menu')" class="btn-retro px-8 py-2">VOLTAR</button>
-            </div>
+            <h3 id="clueModalTitle" class="text-sm font-bold text-white tracking-wider">REGISTRO INTERNO</h3>
+            <p id="clueModalBody" class="text-[11px] text-zinc-300 leading-relaxed font-mono"></p>
+            <button onclick="closeClueModal()" class="btn-dw-primary w-full py-2 text-xs font-bold mt-2">FECHAR ARQUIVO</button>
         </div>
-
-        <!-- ================= 3. PERFIL ================= -->
-        <div id="screen-perfil" class="hidden flex flex-col items-center justify-center h-full space-y-6">
-            <h2 class="text-2xl font-bold border-wireframe px-6 py-1">PERFIL</h2>
-            <div class="w-24 h-24 border-wireframe rounded-full flex items-center justify-center bg-zinc-900">
-                <span class="text-xs text-zinc-500 font-bold">AVATAR</span>
-            </div>
-            <div class="w-full max-w-xs">
-                <label class="block text-xs mb-1 tracking-wider text-zinc-400">NOME DO USUÁRIO</label>
-                <input type="text" id="profile-name" value="JOGADOR 1" class="w-full bg-black border-wireframe px-3 py-2 text-white outline-none font-bold text-center">
-            </div>
-            <div class="flex space-x-8">
-                <div class="text-center border-wireframe p-4 w-28 bg-zinc-950">
-                    <span id="statWins" class="block text-2xl font-bold">0</span>
-                    <span class="text-[10px] text-zinc-400">VITÓRIAS</span>
-                </div>
-                <div class="text-center border-wireframe p-4 w-28 bg-zinc-950">
-                    <span id="statRate" class="block text-2xl font-bold" data-games="0">0%</span>
-                    <span class="text-[10px] text-zinc-400">TAXA</span>
-                </div>
-            </div>
-            <button onclick="changeScreen('screen-menu')" class="btn-retro px-10 py-2 mt-4">VOLTAR</button>
-        </div>
-
-        <!-- ================= 4. CONFIGURAÇÕES ================= -->
-        <div id="screen-config" class="hidden flex flex-col items-center justify-center h-full space-y-6 text-center">
-            <h2 class="text-2xl font-bold border-wireframe px-6 py-1 mb-4">CONFIGURAÇÃO</h2>
-            <div class="space-y-2">
-                <p class="text-sm font-bold tracking-wide">DIFICULDADE IA</p>
-                <div class="flex space-x-3 justify-center">
-                    <button class="btn-retro px-4 py-1 text-sm" onclick="setDifficulty(1)" id="dif1">FÁCIL</button>
-                    <button class="btn-retro px-4 py-1 text-sm bg-white text-black" onclick="setDifficulty(2)" id="dif2">MÉDIO</button>
-                    <button class="btn-retro px-4 py-1 text-sm" onclick="setDifficulty(3)" id="dif3">DIFÍCIL</button>
-                </div>
-            </div>
-            <div class="space-y-2">
-                <p class="text-sm font-bold tracking-wide">NÚMERO DE DÍGITOS</p>
-                <div class="flex space-x-3 justify-center">
-                    <button class="btn-retro px-4 py-1 text-sm bg-white text-black" onclick="setDigits(4)" id="d4">4</button>
-                    <button class="btn-retro px-4 py-1 text-sm" onclick="setDigits(5)" id="d5">5</button>
-                    <button class="btn-retro px-4 py-1 text-sm" onclick="setDigits(6)" id="d6">6</button>
-                </div>
-            </div>
-            <button onclick="changeScreen('screen-menu')" class="btn-retro px-10 py-2 mt-6">VOLTAR</button>
-        </div>
-
-        <!-- ================= 5. TELA DE DEFINIR SENHA (OFFLINE & ONLINE) ================= -->
-        <div id="screen-choose" class="hidden flex flex-col items-center justify-between h-full py-6">
-            <div id="chooseHeaderTitle" class="border-wireframe px-12 py-2 font-bold tracking-widest text-lg bg-black text-center">HUMANO VS IA</div>
-            <div class="text-center space-y-2 flex-1 flex flex-col justify-center items-center w-full">
-                <h3 class="text-xl font-bold tracking-wider">ESCOLHA SUA SENHA</h3>
-                <p id="chooseSubStatus" class="text-xs text-zinc-400">Números de 1 a 9 (sem repetir)</p>
-                <div id="chosenBoxes" class="flex space-x-3 my-2"></div>
-                <div id="choosePad" class="grid grid-cols-3 gap-3 w-49 justify-center"></div>
-            </div>
-            <div class="w-full max-w-md flex flex-col items-center space-y-4">
-                <div class="flex space-x-4 w-full">
-                    <button class="btn-retro flex-1 py-3 text-sm font-bold uppercase" onclick="clearChosen()">APAGAR</button>
-                    <button id="btnConfirm" class="btn-retro flex-1 py-3 text-sm font-bold uppercase bg-white text-black disabled:opacity-40" onclick="confirmChosen()" disabled>CONFIRMAR</button>
-                </div>
-                <button onclick="cancelSetupAndMenu()" class="btn-retro w-full py-3 text-xs font-bold uppercase">VOLTAR AO MENU</button>
-            </div>
-        </div>
-
-        <!-- ================= 6. TELA DO JOGO (HUMANO VS IA & MULTIPLAYER) ================= -->
-        <div id="screen-game" class="hidden flex flex-col h-full justify-between space-y-1.5 text-xs p-1">
-
-            <!-- TOPO: TÍTULO DO MODO / TURNO -->
-            <div id="gameTopBar" class="border border-yellow-500 text-yellow-400 p-1.5 text-center font-bold tracking-widest shrink-0 flex justify-between px-3">
-                <span id="phaseHeaderTitle" class="text-xs text-yellow-400">IA VS JOGADOR</span>
-                <span id="gameTimer" class="text-xs text-white">1:00</span>
-            </div>
-
-            <!-- CORPO PRINCIPAL -->
-            <div class="grid grid-cols-3 gap-3 flex-1 items-stretch min-h-0">
-                
-                <!-- COLUNA ESQUERDA -->
-                <div class="col-span-2 flex flex-col space-y-1.5 min-h-0">
-                    
-                    <!-- ADVERSÁRIO -->
-                    <div class="border-red-wire p-1 flex flex-col items-center shrink-0">
-                        <span id="opponentNameLabel" class="text-[10px] text-red-500 font-bold mb-0.5">ADVERSARIO</span>
-                        <div id="adversaryBoxes" class="flex space-x-1 text-red-400 font-bold"></div>
-                    </div>
-
-                    <!-- SUA SENHA -->
-                    <div class="border-green-wire p-1 flex flex-col items-center shrink-0">
-                        <span class="text-[10px] text-green-500 font-bold mb-0.5">SUA SENHA</span>
-                        <div id="playerSecretBoxes" class="flex space-x-1 text-green-400 font-bold"></div>
-                    </div>
-
-                    <!-- SEU LANCE -->
-                    <div class="border-wireframe p-2 flex flex-col items-center justify-center bg-black flex-1">
-                        <span id="turnIndicatorText" class="text-[12px] text-zinc-400 font-bold mb-1">SEU LANCE</span>
-                        <div id="guessBoxes" class="flex justify-center items-center space-x-2"></div>
-                    </div>
-
-                    <!-- TECLADO E MINI-GRADE DE ANOTAÇÃO -->
-                    <div class="border-wireframe p-2 grid grid-cols-3 gap-1 items-center shrink-0">
-                        <div class="col-span-2 grid grid-cols-3 gap-1" id="guessPad"></div>
-                        <div class="col-span-1 grid grid-cols-3 gap-1" id="annotGrid"></div>
-                    </div>
-
-                    <!-- BOTÕES: APAGAR / ENVIAR -->
-                    <div class="grid grid-cols-2 gap-2 shrink-0">
-                        <button class="border-red-wire py-1.5 text-center font-bold text-red-500 bg-black hover:bg-red-950 transition-colors" onclick="undoGuess()">APAGAR</button>
-                        <button id="sendBtn" class="border-green-wire py-1.5 text-center font-bold text-green-500 bg-black hover:bg-green-950 transition-colors disabled:opacity-40" onclick="submitGuess()">ENVIAR</button>
-                    </div>
-
-                    <!-- BOTÃO PAUSA / DESISTIR -->
-                    <button onclick="openPauseModal()" class="border border-yellow-500 py-1.5 w-full text-center font-bold text-yellow-400 bg-black hover:bg-yellow-950 transition-colors tracking-widest shrink-0">
-                        OPÇÕES
-                    </button>
-                </div>
-
-                <!-- COLUNA DIREITA: Históricos -->
-                <div class="col-span-1 flex flex-col space-y-2 h-full min-h-0">
-                    <div class="border-green-wire p-1.5 flex-1 flex flex-col min-h-0">
-                        <span class="text-[10px] text-green-500 block font-bold text-center mb-1 shrink-0">SEUS LANCES</span>
-                        <div id="histPlayer" class="space-y-0.5 text-[9px] text-green-300 font-mono overflow-y-auto no-scrollbar flex-1 select-none"></div>
-                    </div>
-                    <div class="border-red-wire p-1.5 flex-1 flex flex-col min-h-0">
-                        <span class="text-[10px] text-red-500 block font-bold text-center mb-1 shrink-0">LANCES INIMIGO</span>
-                        <div id="histAI" class="space-y-0.5 text-[9px] text-red-300 font-mono overflow-y-auto no-scrollbar flex-1 select-none"></div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- ================= 7. TELA DO MODO FASES ================= -->
-        <div id="screen-game-phase" class="hidden flex flex-col h-full justify-between space-y-2 text-xs p-2">
-            <div id="phaseTitleDisplay" class="border border-white text-white py-2 text-center font-bold tracking-widest text-sm">FASE 1</div>
-            <div class="border-red-wire p-2 text-center flex flex-col items-center bg-black">
-                <span class="text-[11px] text-red-500 font-bold tracking-widest mb-1.5">ADVERSARIO (CLIQUE PARA ANOTAR)</span>
-                <div id="phaseSecretBoxes" class="flex space-x-2"></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 flex-1 items-stretch min-h-0">
-                <div class="col-span-2 flex flex-col space-y-2 min-h-0">
-                    <div class="border-wireframe p-2 text-center flex flex-col items-center bg-black shrink-0">
-                        <span class="text-[11px] font-bold tracking-widest text-white mb-1.5">SEU LANCE</span>
-                        <div id="phaseGuessBoxes" class="flex space-x-2 my-0.5"></div>
-                    </div>
-                    <div id="phasePad" class="border-wireframe p-2 flex flex-wrap justify-center content-center gap-2 bg-black flex-1"></div>
-                    <div class="grid grid-cols-2 gap-2 shrink-0">
-                        <button class="border-red-wire py-2 text-center font-bold text-red-500 bg-black hover:bg-red-950 transition-colors text-xs" onclick="undoPhaseGuess()">APAGAR</button>
-                        <button id="sendPhaseBtn" class="border-green-wire py-2 text-center font-bold text-green-500 bg-black hover:bg-green-950 transition-colors text-xs disabled:opacity-40" onclick="submitPhaseGuess()" disabled>ENVIAR</button>
-                    </div>
-                    <button onclick="openPauseModal()" class="border border-yellow-500 py-2 w-full text-center font-bold text-yellow-400 bg-black hover:bg-yellow-950 transition-colors tracking-widest text-xs shrink-0">PAUSA</button>
-                </div>
-                <div class="col-span-1 border-green-wire p-2 flex flex-col h-full min-h-0">
-                    <span class="text-[10px] text-green-500 block font-bold text-center mb-1 shrink-0">SEUS LANCES</span>
-                    <div id="phaseHistPlayer" class="space-y-1 text-[10px] text-green-300 font-mono overflow-y-auto no-scrollbar flex-1"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= 8. LOBBY MULTIPLAYER (NOVA TELA) ================= -->
-        <div id="screen-mp-lobby" class="hidden flex flex-col items-center justify-between h-full py-6 px-4 text-center">
-            <div class="border-cyan-wire px-8 py-2 font-bold tracking-widest text-lg bg-black w-full">DUELO DE SENHAS 1V1</div>
-            
-            <div id="mpStatusBanner" class="text-xs text-zinc-400 border border-zinc-800 p-2 w-full bg-zinc-950">
-                Conectando ao servidor...
-            </div>
-
-            <!-- Criar Sala -->
-            <div class="border-wireframe p-4 w-full space-y-3 bg-black">
-                <h3 class="text-sm font-bold tracking-wider text-white">CRIAR NOVA SALA</h3>
-                <div class="flex justify-center space-x-2 text-xs">
-                    <span>DÍGITOS:</span>
-                    <select id="mpCreateDigits" class="bg-black border border-white px-2 py-0.5 text-white font-bold">
-                        <option value="3">3</option>
-                        <option value="4" selected>4</option>
-                        <option value="5">5</option>
-                    </select>
-                </div>
-                <button onclick="createMultiplayerRoom()" class="btn-retro w-full py-2.5 text-sm font-bold bg-white text-black">GERAR CÓDIGO DA SALA</button>
-                <div id="mpCreatedRoomBox" class="hidden pt-2 border-t border-zinc-800 space-y-1">
-                    <p class="text-[10px] text-zinc-400">ENVIE ESTE CÓDIGO AO ADVERSÁRIO:</p>
-                    <div id="mpRoomCodeDisplay" class="text-2xl font-bold tracking-widest text-cyan-400 select-all">----</div>
-                    <p class="text-[10px] text-yellow-400 animate-pulse">Aguardando oponente entrar...</p>
-                </div>
-            </div>
-
-            <!-- Entrar em Sala -->
-            <div class="border-wireframe p-4 w-full space-y-3 bg-black">
-                <h3 class="text-sm font-bold tracking-wider text-white">ENTRAR EM SALA EXISTENTE</h3>
-                <input type="text" id="mpJoinCodeInput" maxlength="5" placeholder="CÓDIGO (EX: A4K9)" class="w-full bg-black border border-zinc-600 focus:border-white px-3 py-2 text-white outline-none font-bold text-center uppercase tracking-widest">
-                <button onclick="joinMultiplayerRoom()" class="btn-retro w-full py-2.5 text-sm font-bold border-cyan-wire">ENTRAR NA SALA</button>
-            </div>
-
-            <button onclick="leaveMultiplayerLobby()" class="btn-retro w-full py-3 text-xs font-bold uppercase">VOLTAR AO MENU</button>
-        </div>
-
     </div>
 
     <!-- ================= MODAL DE PAUSA ================= -->
-    <div id="pauseModal" class="hidden absolute inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
-        <div class="w-full max-w-xs border-wireframe bg-black p-6 flex flex-col items-center space-y-4 shadow-2xl">
-            <h2 class="text-xl font-bold tracking-widest mb-2 text-white">OPÇÕES</h2>
-            <button onclick="resumeGame()" class="border-green-wire w-full py-3 text-sm font-bold text-green-500 hover:bg-green-950 transition-colors">CONTINUAR</button>
-            <button id="pauseConfigBtn" onclick="pauseToConfig()" class="border-wireframe w-full py-3 text-sm font-bold text-white hover:bg-zinc-800 transition-colors">CONFIGURAÇÕES</button>
-            <button onclick="exitGameToMenu()" class="border-red-wire w-full py-3 text-sm font-bold text-red-500 hover:bg-red-950 transition-colors">DESISTIR DA PARTIDA</button>
+    <div id="pauseModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs dw-panel p-5 flex flex-col items-center space-y-3 shadow-2xl">
+            <h2 class="text-base font-bold tracking-widest mb-1 text-white">TERMINAL PAUSADO</h2>
+            <button onclick="resumeGame()" class="dw-green w-full py-2.5 text-xs font-bold cursor-pointer">CONTINUAR</button>
+            <button id="pauseConfigBtn" onclick="pauseToConfig()" class="btn-dw w-full py-2.5 text-xs font-bold">CONFIGURAÇÕES</button>
+            <button onclick="exitGameToMenu()" class="dw-red w-full py-2.5 text-xs font-bold cursor-pointer">ABANDONAR SESSÃO</button>
         </div>
     </div>
 
     <!-- ================= MODAL DE CONFIRMAÇÃO DE SAÍDA ================= -->
-    <div id="exitConfirmModal" class="hidden absolute inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
-        <div class="w-full max-w-xs border-wireframe bg-black p-6 flex flex-col items-center space-y-4 shadow-2xl text-center">
-            <h2 class="text-lg font-bold tracking-widest text-white">DESISTIR</h2>
-            <p class="text-xs text-zinc-300">Deseja realmente abandonar a partida atual?</p>
-            <div class="flex space-x-3 w-full pt-2">
-                <button onclick="closeExitModal()" class="btn-retro w-1/2 py-2 text-xs font-bold">NÃO</button>
-                <button onclick="confirmExitGame()" class="border-red-wire w-1/2 py-2 text-xs font-bold text-red-500 hover:bg-red-950 transition-colors">SIM</button>
+    <div id="exitConfirmModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs dw-panel p-5 flex flex-col items-center space-y-3 shadow-2xl text-center">
+            <h2 class="text-sm font-bold tracking-widest text-red-400">ENCERRAR SESSÃO?</h2>
+            <p class="text-[11px] text-zinc-400">O progresso da partida atual será perdido.</p>
+            <div class="flex space-x-2.5 w-full pt-1">
+                <button onclick="closeExitModal()" class="btn-dw w-1/2 py-2 text-xs font-bold">NÃO</button>
+                <button onclick="confirmExitGame()" class="dw-red w-1/2 py-2 text-xs font-bold cursor-pointer">SIM</button>
             </div>
         </div>
     </div>
 
     <!-- ================= MODAL FIM DE JOGO ================= -->
-    <div id="gameOverModal" class="hidden absolute inset-0 bg-black/95 z-50 flex items-center justify-center p-4">
-        <div class="w-full max-w-xs border border-white bg-black p-4 flex flex-col space-y-3 shadow-2xl text-center relative">
-            <div id="modalPhaseTitle" class="border border-white text-white py-1.5 text-center font-bold tracking-widest text-xs">FASE 1</div>
-            <div id="gameOverStatusBox" class="border-red-wire p-3 text-center bg-black">
-                <h2 id="gameOverTitle" class="text-xl font-bold tracking-widest text-red-500">DERROTA</h2>
-                <p id="gameOverSubtitle" class="text-[10px] text-zinc-300 mt-1"></p>
+    <div id="gameOverModal" class="hidden fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-[#07090b] border border-white/15 rounded p-4 flex flex-col space-y-3 shadow-2xl">
+            <div class="border-b border-white/10 pb-2 text-left">
+                <div class="text-[8px] text-zinc-500 tracking-widest">▲ IMPÉRIO DATAWORKS // TERMINAL DE ACESSO</div>
+                <div id="modalPhaseTitle" class="text-[10px] text-zinc-200 font-bold tracking-widest mt-0.5">SESSÃO 01 // PROTOCOLO CORVUS — CONCLUÍDO</div>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-left">
-                <div class="border border-white p-2 flex flex-col items-center justify-between bg-black">
-                    <span class="text-[10px] font-bold tracking-wider text-white mb-1">SENHA INIMIGA</span>
-                    <div id="modalSecretBoxes" class="flex space-x-1 my-1"></div>
-                    <span class="text-[9px] font-bold tracking-wider text-white mt-2 mb-1">SEUS LANCES</span>
-                    <div class="border border-white w-8 h-8 flex items-center justify-center font-bold text-xs text-white my-1" id="gameOverGuessesCount">0</div>
-                </div>
-                <div class="border border-green-wire p-2 flex flex-col bg-black h-36">
-                    <span class="text-[10px] text-green-500 block font-bold text-center mb-1 shrink-0">HISTÓRICO</span>
-                    <div id="modalHistPlayer" class="space-y-0.5 text-[9px] text-green-300 font-mono overflow-y-auto no-scrollbar flex-1"></div>
-                </div>
+
+            <div id="gameOverStatusBox" class="dw-green p-3 text-center">
+                <h2 id="gameOverTitle" class="text-sm font-bold tracking-[0.14em] text-white">[ ACESSO AUTORIZADO ]</h2>
+                <p id="gameOverSubtitle" class="text-[9px] text-zinc-400 tracking-widest mt-1 uppercase">NÚCLEO DE DADOS DECRIPTOGRAFADO</p>
             </div>
-            <button onclick="closeGameOverModal()" class="border border-white w-full py-2 text-xs font-bold text-white bg-black hover:bg-white hover:text-black transition-colors tracking-widest mt-1">OK</button>
+
+            <div class="flex flex-col items-center py-1">
+                <div id="revealEnemySecretBoxes" class="flex justify-center space-x-2"></div>
+                <div id="revealSecretCaption" class="text-[8.5px] text-zinc-400 tracking-widest mt-2 uppercase">SENHA DECIFRADA // INTEGRIDADE: 100%</div>
+            </div>
+
+            <div id="victoryProgressRow" class="flex items-center space-x-2">
+                <div class="go-segmented-bar">
+                    <div class="go-segmented-fill"></div>
+                </div>
+                <span class="text-[9px] font-bold text-emerald-400 tracking-wider shrink-0">100% EXTRAÍDO</span>
+            </div>
+
+            <div id="gameOverTelemetryBox" class="border border-dashed border-white/20 bg-[#0b0e12] p-2.5 text-left text-[9.5px] text-zinc-300 leading-relaxed space-y-0.5"></div>
+
+            <div class="flex flex-col space-y-2 pt-1">
+                <button id="btnOpenExtractedFile" onclick="openExtractedTestFile()" class="hidden go-bracket-btn dw-green w-full py-2.5 text-xs font-bold tracking-widest cursor-pointer">▶ ABRIR ARQUIVO EXTRAÍDO</button>
+                <button id="btnNextPhase" onclick="nextPhaseAction()" class="hidden btn-dw w-full py-2.5 text-xs font-bold tracking-widest cursor-pointer">PRÓXIMA FASE →</button>
+                <button id="btnPlayAgain" onclick="playAgainAction()" class="go-bracket-btn dw-red w-full py-2.5 text-xs font-bold tracking-widest cursor-pointer">↻ TENTAR NOVAMENTE</button>
+                <button onclick="backToMenuFromGameOver()" class="btn-dw w-full py-2 text-[11px] font-bold tracking-widest">← RETORNAR AO MENU</button>
+            </div>
+
+            <div id="gameOverFooterNote" class="text-center text-[7.5px] text-zinc-500 tracking-wider border-t border-white/10 pt-1.5">
+                DADOS ADICIONADOS AO SEU INVENTÁRIO. // V1.4.2
+            </div>
         </div>
     </div>
 
-<script>
-const state = {
-    digits: 4,
-    pool: 9,
-    difficulty: 2,
-    playerSecret: "",
-    aiSecret: "",
-    currentGuess: "",
-    histAI: [],
-    histPlayer: [],
-    phaseHistPlayer: [],
-    annotations: {},
-    aiCandidates: null,
-    gameMode: 'free', // 'free' | 'phase' | 'multiplayer'
-    currentPhase: 1,
-    maxUnlockedPhase: Number(localStorage.getItem('senha_max_phase')) || 1,
-    timeLeft: 60,
-    timerInterval: null,
-    isPaused: false,
-    playerNotes: {},
-    // Estado Multiplayer
-    mpRoomCode: null,
-    mpMyTurn: false,
-    mpOpponentName: "OPONENTE",
-    mpSecretSubmitted: false
-};
+    <script>
+        const SERVER_URL = "https://senha-servidor.onrender.com";
 
-// Conexão Socket.io (aponte para a URL do seu servidor Node.js)
-const SERVER_URL = "https://senha-servidor.onrender.com";
-let socket = null;
+        const ICON_BACKSPACE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>`;
+        const ICON_CHECK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
-function initSocket() {
-    if (socket && socket.connected) return;
-    socket = io(SERVER_URL, { transports: ['websocket', 'polling'] });
+        const state = {
+            digits: 4,
+            difficulty: 2,
+            fontScale: localStorage.getItem('senha_font_scale') || 'normal',
+            numberScale: localStorage.getItem('senha_number_scale') || 'normal',
+            sfxEnabled: localStorage.getItem('senha_sfx_enabled') !== 'false',
+            sfxVolume: parseInt(localStorage.getItem('senha_sfx_volume') || '35', 10),
+            ambientEnabled: localStorage.getItem('senha_ambient_enabled') !== 'false',
+            hapticEnabled: localStorage.getItem('senha_haptic_enabled') !== 'false',
+            pausedFromScreen: null,
 
-    socket.on('connect', () => {
-        const banner = document.getElementById('mpStatusBanner');
-        if (banner) {
-            banner.textContent = "Conectado ao servidor online!";
-            banner.className = "text-xs text-green-400 border border-green-800 p-2 w-full bg-zinc-950";
+            gameMode: 'free',
+            playerSecret: [],
+            aiSecret: [],
+            chosenTemp: [],
+            currentGuess: [],
+            playerTurn: true,
+            gameOver: false,
+            timerSeconds: 60,
+            timerInterval: null,
+
+            aiCandidates: [],
+            annotStates: {},
+
+            unlockedPhase: parseInt(localStorage.getItem('senha_unlocked_phase') || '1', 10),
+            currentPhase: 1,
+            phaseSecret: [],
+            phaseMaxDigit: 4,
+            phaseGuess: [],
+            phaseAnnot: [],
+
+            socket: null,
+            mpRoomCode: null,
+            mpIsHost: false,
+            mpMyTurn: false
+        };
+
+        const SoundFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            tone(freq = 520, duration = 0.055, type = 'triangle', volumeMultiplier = 1) {
+                if (!state.sfxEnabled || state.sfxVolume <= 0) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const peak = Math.min(0.65, (state.sfxVolume / 100) * 0.45 * volumeMultiplier);
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.01);
+            },
+            click() { this.tone(620, 0.04, 'triangle', 0.85); },
+            digit(n = 5) { this.tone(440 + n * 35, 0.045, 'triangle', 0.9); },
+            erase() { this.tone(250, 0.065, 'sawtooth', 0.8); },
+            send() {
+                this.tone(520, 0.05, 'sine', 1);
+                setTimeout(() => this.tone(780, 0.075, 'sine', 1), 50);
+            },
+            error() { this.tone(175, 0.14, 'sawtooth', 1); },
+            win() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    setTimeout(() => this.tone(f, 0.11, 'triangle', 1.1), i * 75);
+                });
+            },
+            lose() {
+                [310, 240, 175].forEach((f, i) => {
+                    setTimeout(() => this.tone(f, 0.13, 'sawtooth', 1), i * 95);
+                });
+            },
+            boot() {
+                // Sequência curta de inicialização do terminal.
+                [180, 260, 390, 520].forEach((f, i) => {
+                    setTimeout(() => this.tone(f, 0.075, 'sine', 0.65), i * 105);
+                });
+                setTimeout(() => this.tone(780, 0.12, 'triangle', 0.55), 470);
+            },
+            deploy() {
+                // Confirmação de entrada em uma operação.
+                [330, 440, 660].forEach((f, i) => {
+                    setTimeout(() => this.tone(f, 0.085, 'triangle', 0.75), i * 85);
+                });
+            },
+            ambientNodes: null,
+            startAmbient() {
+                if (!state.ambientEnabled) return;
+                this.init();
+                if (!this.ctx || this.ambientNodes) return;
+
+                const ctx = this.ctx;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 210;
+                filter.Q.value = 0.7;
+
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(0.0001, ctx.currentTime);
+                master.gain.exponentialRampToValueAtTime(0.0055, ctx.currentTime + 2.2);
+                filter.connect(master);
+                master.connect(ctx.destination);
+
+                const oscA = ctx.createOscillator();
+                oscA.type = 'sine';
+                oscA.frequency.value = 55;
+                const gainA = ctx.createGain();
+                gainA.gain.value = 0.72;
+                oscA.connect(gainA);
+                gainA.connect(filter);
+
+                const oscB = ctx.createOscillator();
+                oscB.type = 'triangle';
+                oscB.frequency.value = 82.4;
+                const gainB = ctx.createGain();
+                gainB.gain.value = 0.12;
+                oscB.connect(gainB);
+                gainB.connect(filter);
+
+                const lfo = ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.075;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 0.0012;
+                lfo.connect(lfoGain);
+                lfoGain.connect(master.gain);
+
+                oscA.start();
+                oscB.start();
+                lfo.start();
+                this.ambientNodes = { master, oscA, oscB, lfo };
+            },
+            stopAmbient() {
+                if (!this.ctx || !this.ambientNodes) return;
+                const nodes = this.ambientNodes;
+                this.ambientNodes = null;
+                const now = this.ctx.currentTime;
+                nodes.master.gain.cancelScheduledValues(now);
+                nodes.master.gain.setTargetAtTime(0.0001, now, 0.18);
+                setTimeout(() => {
+                    try { nodes.oscA.stop(); nodes.oscB.stop(); nodes.lfo.stop(); } catch (_) {}
+                    try { nodes.master.disconnect(); } catch (_) {}
+                }, 900);
+            }
+        };
+
+        function triggerHaptic(pattern = 14) {
+            if (!state.hapticEnabled) return;
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try { navigator.vibrate(pattern); } catch (_) {}
+            }
         }
-    });
 
-    socket.on('connect_error', () => {
-        const banner = document.getElementById('mpStatusBanner');
-        if (banner) {
-            banner.textContent = "Erro: Servidor offline (inicie o Node.js na porta 3000)";
-            banner.className = "text-xs text-red-400 border border-red-800 p-2 w-full bg-zinc-950";
+        function getPhaseConfig(phaseNum) {
+            if (phaseNum <= 3) return { digits: 2, maxDigit: 4, label: '2 DÍGITOS // POOL 1–4' };
+            if (phaseNum <= 6) return { digits: 2, maxDigit: 6, label: '2 DÍGITOS // POOL 1–6' };
+            if (phaseNum <= 10) return { digits: 3, maxDigit: 6, label: '3 DÍGITOS // POOL 1–6' };
+            if (phaseNum <= 15) return { digits: 3, maxDigit: 9, label: '3 DÍGITOS // POOL 1–9' };
+            if (phaseNum <= 22) return { digits: 4, maxDigit: 9, label: '4 DÍGITOS // POOL 1–9' };
+            if (phaseNum <= 27) return { digits: 5, maxDigit: 9, label: '5 DÍGITOS // POOL 1–9' };
+            return { digits: 6, maxDigit: 9, label: '6 DÍGITOS // NÚCLEO' };
         }
-    });
 
-    // Sala criada com sucesso
-    socket.on('room:created', ({ roomCode, digits }) => {
-        state.mpRoomCode = roomCode;
-        state.digits = digits;
-        document.getElementById('mpCreatedRoomBox').classList.remove('hidden');
-        document.getElementById('mpRoomCodeDisplay').textContent = roomCode;
-    });
+        const forensicClues = [
+            { afterPhase: 1, tag: '[DADO CORROMPIDO]', severity: 'neutral', title: 'MEMORANDO INTERNO #014', body: '“O candidato demonstrou padrão lógico acima da média nos testes de 2 dígitos. Autorizada a liberação dos arquivos intermediários da Império DataWorks.”' },
+            { afterPhase: 4, tag: 'CHAMADA_04:00', severity: 'amber', title: 'REGISTRO DE ÁUDIO // SETOR B', body: '04:00 AM — Conexão externa detectada no terminal subsolo. Uma voz sintetizada repetiu apenas quatro números antes de derrubar a rede local.' },
+            { afterPhase: 8, tag: 'CHAVE_MESTRA', severity: 'emerald', title: 'FRAGMENTO DE CREDENCIAL', body: '“A IA Corvus não foi programada apenas para proteger cofres. Ela está testando quem consegue pensar mais rápido do que ela.”' },
+            { afterPhase: 13, tag: 'PROTOCOLO CORVUS // BLOQUEADO', severity: 'red', title: 'ALERTA DE SEGURANÇA NÍVEL 03', body: 'Tentativa de contenção falhou. O núcleo assumiu o controle das travas numéricas de 4 dígitos e isolou os operadores do andar superior.' },
+            { afterPhase: 19, tag: 'VERIFICAÇÃO DE ASSINATURA', severity: 'neutral', title: 'LOG DO OPERADOR ANTERIOR', body: '“Se alguém encontrar este terminal ativo: não confie no cronômetro. Cada palpite errado alimenta o modelo preditivo dela.”' },
+            { afterPhase: 25, tag: 'ACESSO NEGADO // NÚCLEO', severity: 'red', title: 'TRANSMISSÃO FINAL — CORVUS', body: '“Restam apenas os arquivos de 6 dígitos. Quando você abrir o ARQ-30, não haverá mais diferença entre quem testa e quem é testado.”' }
+        ];
 
-    // Ambos os jogadores estão na sala -> hora de definir a senha secreta
-    socket.on('room:ready_for_secrets', ({ roomCode, digits, opponentName }) => {
-        state.gameMode = 'multiplayer';
-        state.mpRoomCode = roomCode;
-        state.digits = digits;
-        state.mpOpponentName = opponentName || "OPONENTE";
-        state.playerSecret = "";
-        state.mpSecretSubmitted = false;
+        const fontScaleMap = { normal: { scale: 1, label: '100%' }, large: { scale: 1.08, label: '108%' }, xlarge: { scale: 1.16, label: '116%' } };
+        function applyFontScale() {
+            const cfg = fontScaleMap[state.fontScale] || fontScaleMap.normal;
+            document.documentElement.style.setProperty('--font-scale', String(cfg.scale));
+            const label = document.getElementById('fontScaleLabel');
+            if (label) label.textContent = cfg.label;
+            ['normal', 'large', 'xlarge'].forEach(k => {
+                const btn = document.getElementById('fscale-' + k);
+                if (!btn) return;
+                btn.classList.toggle('bg-white', state.fontScale === k);
+                btn.classList.toggle('text-black', state.fontScale === k);
+            });
+        }
+        function setFontScale(level) {
+            state.fontScale = level;
+            localStorage.setItem('senha_font_scale', level);
+            applyFontScale();
+            SoundFX.click();
+            triggerHaptic(12);
+        }
 
-        document.getElementById('chooseHeaderTitle').textContent = `SALA ${roomCode} (${digits} DÍGITOS)`;
-        document.getElementById('chooseSubStatus').textContent = `Defina sua senha secreta contra ${state.mpOpponentName}`;
-        changeScreen('screen-choose');
-    });
+        const numberScaleMap = { normal: { scale: 1, label: '100%' }, large: { scale: 1.18, label: '118%' }, xlarge: { scale: 1.35, label: '135%' } };
+        function applyNumberScale() {
+            const cfg = numberScaleMap[state.numberScale] || numberScaleMap.normal;
+            document.documentElement.style.setProperty('--num-scale', String(cfg.scale));
+            const label = document.getElementById('numScaleLabel');
+            if (label) label.textContent = cfg.label;
+            ['normal', 'large', 'xlarge'].forEach(k => {
+                const btn = document.getElementById('nscale-' + k);
+                if (!btn) return;
+                btn.classList.toggle('bg-white', state.numberScale === k);
+                btn.classList.toggle('text-black', state.numberScale === k);
+            });
+        }
+        function setNumberScale(level) {
+            state.numberScale = level;
+            localStorage.setItem('senha_number_scale', level);
+            applyNumberScale();
+            SoundFX.click();
+            triggerHaptic(12);
+        }
 
-    // Partida iniciada após ambos confirmarem suas senhas
-    socket.on('game:start', ({ firstTurnId }) => {
-        state.currentGuess = "";
-        state.histPlayer = [];
-        state.histAI = [];
-        state.annotations = {};
-        state.playerNotes = {};
-        state.mpMyTurn = (socket.id === firstTurnId);
+        function applyAudioAndHapticUI() {
+            const sfxBtn = document.getElementById('sfxToggleBtn');
+            if (sfxBtn) {
+                sfxBtn.textContent = state.sfxEnabled ? 'LIGADO' : 'DESLIGADO';
+                sfxBtn.className = (state.sfxEnabled ? 'dw-green' : 'dw-red') + ' px-2.5 py-0.5 text-[10px] font-bold cursor-pointer';
+            }
+            const slider = document.getElementById('sfxVolumeSlider');
+            const volLabel = document.getElementById('sfxVolumeValue');
+            if (slider) {
+                slider.value = state.sfxVolume;
+                slider.disabled = !state.sfxEnabled;
+                slider.style.opacity = state.sfxEnabled ? '1' : '0.35';
+            }
+            if (volLabel) volLabel.textContent = state.sfxVolume + '%';
+            const ambientBtn = document.getElementById('ambientToggleBtn');
+            if (ambientBtn) {
+                ambientBtn.textContent = state.ambientEnabled ? 'LIGADO' : 'DESLIGADO';
+                ambientBtn.className = (state.ambientEnabled ? 'dw-green' : 'dw-red') + ' px-2.5 py-0.5 text-[10px] font-bold cursor-pointer';
+            }
+            const hapticBtn = document.getElementById('hapticToggleBtn');
+            const hapticHint = document.getElementById('hapticHint');
+            if (hapticBtn) {
+                hapticBtn.textContent = state.hapticEnabled ? 'LIGADO' : 'DESLIGADO';
+                hapticBtn.className = (state.hapticEnabled ? 'dw-green' : 'dw-red') + ' px-2.5 py-0.5 text-[10px] font-bold cursor-pointer';
+            }
+            if (hapticHint) {
+                const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+                hapticHint.textContent = supported
+                    ? 'Resposta tátil ao digitar, enviar e receber alertas.'
+                    : 'Seu navegador/dispositivo atual não reporta motor de vibração.';
+            }
+        }
+        function toggleSfx() {
+            state.sfxEnabled = !state.sfxEnabled;
+            localStorage.setItem('senha_sfx_enabled', String(state.sfxEnabled));
+            applyAudioAndHapticUI();
+            if (state.sfxEnabled) SoundFX.send();
+            triggerHaptic(14);
+        }
+        function toggleAmbient() {
+            state.ambientEnabled = !state.ambientEnabled;
+            localStorage.setItem('senha_ambient_enabled', String(state.ambientEnabled));
+            applyAudioAndHapticUI();
+            if (state.ambientEnabled) {
+                SoundFX.init();
+                SoundFX.startAmbient();
+                SoundFX.click();
+            } else {
+                SoundFX.stopAmbient();
+            }
+            triggerHaptic(12);
+        }
 
-        document.getElementById('phaseHeaderTitle').textContent = `SALA ${state.mpRoomCode}`;
-        document.getElementById('gameTimer').textContent = "1V1 ONLINE";
-        document.getElementById('opponentNameLabel').textContent = state.mpOpponentName.toUpperCase();
-        
-        renderGame();
-        updateMultiplayerTurnUI();
-        changeScreen('screen-game');
-    });
+        let lastVolumeBeep = 0;
+        function setSfxVolume(val) {
+            state.sfxVolume = parseInt(val, 10) || 0;
+            localStorage.setItem('senha_sfx_volume', String(state.sfxVolume));
+            applyAudioAndHapticUI();
+            const now = Date.now();
+            if (state.sfxEnabled && now - lastVolumeBeep > 130) {
+                lastVolumeBeep = now;
+                SoundFX.click();
+            }
+        }
+        function toggleHaptic() {
+            state.hapticEnabled = !state.hapticEnabled;
+            localStorage.setItem('senha_haptic_enabled', String(state.hapticEnabled));
+            applyAudioAndHapticUI();
+            SoundFX.click();
+            if (state.hapticEnabled) triggerHaptic([18, 30, 18]);
+        }
 
-    // Resultado do seu próprio lance retornado pelo servidor
-    socket.on('guess:your_result', ({ guess, bulls, cows }) => {
-        state.histPlayer.unshift({ guess, bulls, cows });
-        state.currentGuess = "";
-        state.mpMyTurn = false;
-        renderGuessBoxes();
-        renderGuessPad();
-        renderHistory();
-        updateMultiplayerTurnUI();
-    });
+        const baseLogoDigits = ['2', '9', '5', '1'];
+        let logoStep = 0;
+        function startLogoAnimation() {
+            setInterval(() => {
+                const menu = document.getElementById('screen-menu');
+                if (!menu || menu.classList.contains('hidden')) return;
+                const idx = logoStep % 4;
+                const box = document.getElementById('logoBox' + idx);
+                if (box) {
+                    box.classList.add('fading');
+                    setTimeout(() => {
+                        const rand = Math.floor(Math.random() * 9) + 1;
+                        box.textContent = (logoStep % 8 >= 4) ? baseLogoDigits[idx] : String(rand);
+                        box.classList.remove('fading');
+                    }, 550);
+                }
+                logoStep++;
+            }, 1300);
+        }
+        function scrambleLogoOnce() {
+            SoundFX.click();
+            triggerHaptic(10);
+            for (let i = 0; i < 4; i++) {
+                const box = document.getElementById('logoBox' + i);
+                if (!box) continue;
+                box.classList.add('fading');
+                setTimeout(() => {
+                    box.textContent = String(Math.floor(Math.random() * 9) + 1);
+                    box.classList.remove('fading');
+                }, 300 + i * 90);
+            }
+        }
 
-    // Lance feito pelo oponente na sua senha
-    socket.on('guess:opponent_move', ({ guess, bulls, cows }) => {
-        state.histAI.unshift({ guess, bulls, cows });
-        state.mpMyTurn = true;
-        renderHistory();
-        updateMultiplayerTurnUI();
-    });
+        const corvusMessages = [
+            "PROTOCOLO CORVUS // SESSÃO MONITORADA",
+            "DATAWORKS_NET // ANALISANDO PADRÃO DE ENTRADA...",
+            "AVISO: TERMINAL RESTRITO — NÍVEL DE ACESSO 04",
+            "SINCRONIZANDO VARIÁVEIS COM NÚCLEO CORVUS...",
+            "INTEGRIDADE DO SISTEMA: 98.4% // NÃO DESCONECTE"
+        ];
+        let corvusIdx = 0;
+        setInterval(() => {
+            corvusIdx = (corvusIdx + 1) % corvusMessages.length;
+            const el = document.getElementById('corvusStatusLine');
+            if (el) el.textContent = corvusMessages[corvusIdx];
+        }, 7000);
 
-    // Fim de jogo (Vitória, Derrota ou Desconexão)
-    socket.on('game:over', ({ winnerId, reason, opponentSecret }) => {
-        const won = (winnerId === socket.id);
-        showGameOverModal(
-            won ? 'VITÓRIA!' : 'DERROTA',
-            reason,
-            opponentSecret || '????',
-            state.histPlayer,
-            () => {
-                state.mpRoomCode = null;
+        const allScreens = ['screen-menu', 'screen-ia-setup', 'screen-fases', 'screen-perfil', 'screen-config', 'screen-choose', 'screen-game', 'screen-game-phase', 'screen-mp-lobby'];
+        function changeScreen(targetId) {
+            SoundFX.click();
+            triggerHaptic(10);
+            allScreens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(targetId);
+            if (target) target.classList.remove('hidden');
+        }
+
+        function openFreePlaySetup() {
+            clearInterval(state.timerInterval);
+            state.gameMode = 'free';
+            state.mpRoomCode = null;
+            state.mpMyTurn = false;
+            state.gameOver = false;
+            if (state.digits < 3 || state.digits > 5) state.digits = 4;
+            setDifficulty(state.difficulty);
+            setDigits(state.digits);
+            changeScreen('screen-ia-setup');
+        }
+        function setDifficulty(level) {
+            state.difficulty = level;
+            [1, 2, 3].forEach(d => {
+                const btn = document.getElementById('dif' + d);
+                if (btn) {
+                    btn.classList.toggle('bg-white', d === level);
+                    btn.classList.toggle('text-black', d === level);
+                }
+            });
+            SoundFX.click();
+            triggerHaptic(10);
+        }
+        function setDigits(count) {
+            state.digits = count;
+            [3, 4, 5].forEach(d => {
+                const btn = document.getElementById('d' + d);
+                if (btn) {
+                    btn.classList.toggle('bg-white', d === count);
+                    btn.classList.toggle('text-black', d === count);
+                }
+            });
+            SoundFX.click();
+            triggerHaptic(10);
+        }
+        function returnFromConfig() {
+            if (state.pausedFromScreen) {
+                const back = state.pausedFromScreen;
+                state.pausedFromScreen = null;
+                changeScreen(back);
+                document.getElementById('pauseModal').classList.remove('hidden');
+            } else {
                 changeScreen('screen-menu');
             }
-        );
-    });
-
-    socket.on('room:error', ({ message }) => {
-        alert(message);
-    });
-}
-
-function openMultiplayerLobby() {
-    initSocket();
-    document.getElementById('mpCreatedRoomBox').classList.add('hidden');
-    document.getElementById('mpJoinCodeInput').value = "";
-    changeScreen('screen-mp-lobby');
-}
-
-function createMultiplayerRoom() {
-    if (!socket || !socket.connected) return alert("Conecte-se ao servidor primeiro.");
-    const digits = Number(document.getElementById('mpCreateDigits').value) || 4;
-    const playerName = document.getElementById('profile-name').value || "JOGADOR 1";
-    socket.emit('room:create', { digits, playerName });
-}
-
-function joinMultiplayerRoom() {
-    if (!socket || !socket.connected) return alert("Conecte-se ao servidor primeiro.");
-    const code = document.getElementById('mpJoinCodeInput').value.trim().toUpperCase();
-    if (!code) return alert("Digite o código da sala.");
-    const playerName = document.getElementById('profile-name').value || "JOGADOR 2";
-    socket.emit('room:join', { roomCode: code, playerName });
-}
-
-function leaveMultiplayerLobby() {
-    if (socket && state.mpRoomCode) {
-        socket.emit('room:leave', { roomCode: state.mpRoomCode });
-        state.mpRoomCode = null;
-    }
-    changeScreen('screen-menu');
-}
-
-function updateMultiplayerTurnUI() {
-    const turnText = document.getElementById('turnIndicatorText');
-    const sendBtn = document.getElementById('sendBtn');
-    if (state.gameMode !== 'multiplayer') {
-        if (turnText) {
-            turnText.textContent = "SEU LANCE";
-            turnText.className = "text-[12px] text-zinc-400 font-bold mb-1";
         }
-        return;
-    }
 
-    if (state.mpMyTurn) {
-        turnText.textContent = "SUA VEZ DE ATACAR!";
-        turnText.className = "text-[12px] text-green-400 font-bold mb-1 animate-pulse";
-        if (sendBtn) sendBtn.disabled = state.currentGuess.length !== state.digits;
-    } else {
-        turnText.textContent = `AGUARDANDO ${state.mpOpponentName.toUpperCase()}...`;
-        turnText.className = "text-[12px] text-yellow-400 font-bold mb-1";
-        if (sendBtn) sendBtn.disabled = true;
-    }
-}
-
-/* ================= FUNÇÕES ORIGINAIS ADAPTADAS ================= */
-const phasesConfig = [
-    { id: 1, digits: 2, pool: 2 },
-    { id: 2, digits: 2, pool: 4 },
-    { id: 3, digits: 2, pool: 6 },
-    { id: 4, digits: 3, pool: 4 },
-    { id: 5, digits: 3, pool: 6 },
-    { id: 6, digits: 3, pool: 8 },
-    { id: 7, digits: 4, pool: 6 },
-    { id: 8, digits: 4, pool: 8 },
-    { id: 9, digits: 4, pool: 9 },
-    { id: 10, digits: 5, pool: 9 }
-];
-
-function changeScreen(screenId) {
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    ['screen-menu', 'screen-fases', 'screen-perfil', 'screen-config', 'screen-choose', 'screen-game', 'screen-game-phase', 'screen-mp-lobby'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-    });
-    const target = document.getElementById(screenId);
-    if (target) target.classList.remove('hidden');
-    
-    if (screenId === 'screen-choose') {
-        buildChoosePad();
-        renderChosen();
-    }
-}
-
-function openFasesMenu() {
-    renderFasesGrid();
-    changeScreen('screen-fases');
-}
-
-function renderFasesGrid() {
-    const grid = document.getElementById('fases-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    phasesConfig.forEach(phase => {
-        const maxLiberada = state.maxUnlockedPhase || 1;
-        const isUnlocked = phase.id <= maxLiberada;
-        const btn = document.createElement('button');
-        if (isUnlocked) {
-            btn.className = 'btn-retro p-3 text-xs font-bold flex flex-col items-center justify-center';
-            btn.innerHTML = `<span>FASE ${phase.id}</span><span class="text-[9px] text-zinc-400">${phase.digits}D / 1-${phase.pool}</span>`;
-            btn.onclick = () => startPhase(phase.id);
-        } else {
-            btn.className = 'border border-zinc-800 bg-zinc-950 p-3 text-xs font-bold text-zinc-700 flex flex-col items-center justify-center cursor-not-allowed';
-            btn.innerHTML = `<span>🔒 FASE ${phase.id}</span>`;
+        function evaluateGuess(secret, guess) {
+            let exact = 0, partial = 0;
+            for (let i = 0; i < secret.length; i++) {
+                if (guess[i] === secret[i]) exact++;
+                else if (secret.includes(guess[i])) partial++;
+            }
+            return { exact, partial };
         }
-        grid.appendChild(btn);
-    });
-}
-
-function resetFasesProgress() {
-    if (confirm('Deseja resetar todo seu progresso de fases?')) {
-        localStorage.removeItem('senha_max_phase');
-        state.maxUnlockedPhase = 1;
-        renderFasesGrid();
-    }
-}
-
-function startPhase(phaseId) {
-    const p = phasesConfig.find(item => item.id === phaseId);
-    if (!p) return;
-    state.gameMode = 'phase';
-    state.currentPhase = p.id;
-    state.digits = p.digits;
-    state.pool = p.pool;
-    state.aiSecret = randPhaseSecret(p.digits, p.pool);
-    state.currentGuess = "";
-    state.phaseHistPlayer = [];
-    state.playerNotes = {};
-    renderPhaseGame();
-    changeScreen('screen-game-phase');
-}
-
-function randPhaseSecret(digits, pool) {
-    const numbers = [];
-    for (let i = 1; i <= pool; i++) numbers.push(String(i));
-    let out = "";
-    while (out.length < digits) {
-        const idx = Math.floor(Math.random() * numbers.length);
-        out += numbers.splice(idx, 1)[0];
-    }
-    return out;
-}
-
-function renderPhaseGame() {
-    document.getElementById('phaseTitleDisplay').textContent = `FASE ${state.currentPhase}`;
-    const secretBoxes = document.getElementById('phaseSecretBoxes');
-    secretBoxes.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-        const el = document.createElement('div');
-        el.className = 'w-7 h-7 border border-red-500 flex items-center justify-center text-xs font-bold text-red-500 bg-zinc-900 cursor-pointer hover:bg-zinc-800';
-        el.textContent = state.playerNotes[i] || '?';
-        el.onclick = () => {
-            let val = prompt(`Digite o número guia para a posição ${i+1}:`, state.playerNotes[i] || '');
-            if (val !== null) {
-                state.playerNotes[i] = val.trim().slice(-1);
-                renderPhaseGame();
+        function generateRandomSecret(len, maxDigit = 9) {
+            const pool = [];
+            for (let n = 1; n <= maxDigit; n++) pool.push(n);
+            const res = [];
+            while (res.length < len) {
+                const idx = Math.floor(Math.random() * pool.length);
+                res.push(pool.splice(idx, 1)[0]);
             }
-        };
-        secretBoxes.appendChild(el);
-    }
-    renderPhaseGuessBoxes();
-    renderPhasePad();
-    renderPhaseHistory();
-}
-
-function renderPhasePad() {
-    const pad = document.getElementById('phasePad');
-    pad.innerHTML = '';
-    for (let i = 1; i <= state.pool; i++) {
-        const b = document.createElement('button');
-        b.className = 'btn-retro w-12 h-12 font-bold text-xs flex items-center justify-center';
-        b.textContent = i;
-        if (state.currentGuess.includes(String(i))) b.classList.add('opacity-30', 'cursor-not-allowed');
-        b.onclick = () => appendPhaseGuess(String(i));
-        pad.appendChild(b);
-    }
-}
-
-function renderPhaseGuessBoxes() {
-    const gb = document.getElementById('phaseGuessBoxes');
-    gb.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-        const el = document.createElement('div');
-        el.className = 'w-7 h-7 border-wireframe flex items-center justify-center font-bold text-xs ' + (state.currentGuess[i] ? 'bg-white text-black' : 'bg-black text-zinc-600');
-        el.textContent = state.currentGuess[i] || '_';
-        gb.appendChild(el);
-    }
-    document.getElementById('sendPhaseBtn').disabled = state.currentGuess.length !== state.digits;
-}
-
-function appendPhaseGuess(d) {
-    if (state.currentGuess.length >= state.digits || state.currentGuess.includes(d)) return;
-    state.currentGuess += d;
-    renderPhaseGuessBoxes();
-    renderPhasePad();
-}
-
-function undoPhaseGuess() {
-    state.currentGuess = state.currentGuess.slice(0, -1);
-    renderPhaseGuessBoxes();
-    renderPhasePad();
-}
-
-function submitPhaseGuess() {
-    if (state.currentGuess.length !== state.digits) return;
-    const r = evaluate(state.currentGuess, state.aiSecret);
-    state.phaseHistPlayer.unshift({ guess: state.currentGuess, bulls: r.bulls, cows: r.cows });
-    renderPhaseHistory();
-    if (r.bulls === state.digits) {
-        showGameOverModal('VITÓRIA!', `Fase ${state.currentPhase} concluída com sucesso!`, state.aiSecret, state.phaseHistPlayer, () => {
-            if (state.currentPhase === state.maxUnlockedPhase && state.maxUnlockedPhase < phasesConfig.length) {
-                state.maxUnlockedPhase++;
-                localStorage.setItem('senha_max_phase', state.maxUnlockedPhase);
+            return res;
+        }
+        function generateAllPermutations(len) {
+            const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            const results = [];
+            function backtrack(curr) {
+                if (curr.length === len) { results.push([...curr]); return; }
+                for (let i = 0; i < digits.length; i++) {
+                    if (!curr.includes(digits[i])) {
+                        curr.push(digits[i]);
+                        backtrack(curr);
+                        curr.pop();
+                    }
+                }
             }
+            backtrack([]);
+            return results;
+        }
+
+        // ================= MODO FASES =================
+        function openFasesMenu() {
+            const list = document.getElementById('forensic-nodes-list');
+            list.innerHTML = '';
+            for (let i = 1; i <= 30; i++) {
+                const cfg = getPhaseConfig(i);
+                const unlocked = i <= state.unlockedPhase;
+                const isCurrent = i === state.unlockedPhase;
+                const isLeft = i % 2 === 1;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between w-full relative';
+                const cardHTML = `
+                    <button ${unlocked ? `onclick="startPhase(${i})"` : 'disabled'}
+                        class="w-[44%] text-left p-2.5 rounded border transition-all relative ${
+                            isCurrent ? 'border-emerald-400 bg-emerald-950/35 shadow-[0_0_15px_rgba(52,211,153,0.18)] cursor-pointer'
+                            : unlocked ? 'border-white/30 bg-[#0d1115] hover:border-white cursor-pointer'
+                            : 'border-white/10 bg-[#090b0d]/85 opacity-75 cursor-not-allowed'
+                        }">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold tracking-wider ${isCurrent ? 'text-emerald-300' : unlocked ? 'text-white' : 'text-zinc-400'}">ARQ-${String(i).padStart(2, '0')}</span>
+                            <span class="text-[10px]">${isCurrent ? '🔑' : unlocked ? '✓' : '🔒'}</span>
+                        </div>
+                        <div class="text-[8px] mt-0.5 tracking-wider ${isCurrent ? 'text-emerald-400' : unlocked ? 'text-zinc-400' : 'text-red-400/80'}">${isCurrent ? 'STATUS: ATIVO' : unlocked ? 'CONCLUÍDO' : i === 30 ? '[PROTOCOLO CORVUS]' : '[CLASSIFICADO]'}</div>
+                        <div class="text-[8px] text-zinc-500 mt-1 border-t border-white/5 pt-0.5">${cfg.label}</div>
+                    </button>`;
+                const spacerHTML = `<div class="w-[44%]"></div>`;
+                const centerNode = `
+                    <div class="w-[12%] flex items-center justify-center relative">
+                        <div class="w-full h-[1px] ${unlocked ? 'bg-emerald-400/50' : 'bg-white/15'}"></div>
+                        <div class="w-2.5 h-2.5 rounded-full absolute ${isCurrent ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : unlocked ? 'bg-zinc-300' : 'bg-zinc-800 border border-white/25'}"></div>
+                    </div>`;
+                row.innerHTML = isLeft ? (cardHTML + centerNode + spacerHTML) : (spacerHTML + centerNode + cardHTML);
+                list.appendChild(row);
+
+                const clue = forensicClues.find(c => c.afterPhase === i);
+                if (clue) {
+                    const clueUnlocked = state.unlockedPhase > i;
+                    const clueRow = document.createElement('div');
+                    clueRow.className = 'flex items-center justify-center w-full py-1';
+                    const badgeColor = !clueUnlocked ? 'border-white/10 bg-[#0b0d10] text-zinc-500 cursor-not-allowed'
+                        : clue.severity === 'red' ? 'border-red-500/50 bg-red-950/40 text-red-300 hover:border-red-400 cursor-pointer'
+                        : clue.severity === 'amber' ? 'border-amber-500/50 bg-amber-950/40 text-amber-300 hover:border-amber-400 cursor-pointer'
+                        : 'border-emerald-500/50 bg-emerald-950/40 text-emerald-300 hover:border-emerald-400 cursor-pointer';
+                    const clueBtn = document.createElement('button');
+                    clueBtn.className = `px-3 py-1 rounded border text-[9px] font-bold tracking-widest flex items-center space-x-1.5 transition-all ${badgeColor}`;
+                    clueBtn.disabled = !clueUnlocked;
+                    clueBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${clueUnlocked ? 'bg-current' : 'bg-zinc-600'}"></span><span>${clueUnlocked ? clue.tag + ' [LER]' : clue.tag}</span>`;
+                    if (clueUnlocked) clueBtn.onclick = () => openClueModal(clue);
+                    clueRow.appendChild(clueBtn);
+                    list.appendChild(clueRow);
+                }
+            }
+            changeScreen('screen-fases');
+        }
+
+        function openClueModal(clue) {
+            SoundFX.click();
+            triggerHaptic(12);
+            document.getElementById('clueModalTag').textContent = clue.tag;
+            document.getElementById('clueModalTitle').textContent = clue.title;
+            document.getElementById('clueModalBody').textContent = clue.body;
+            document.getElementById('clueModal').classList.remove('hidden');
+        }
+        function closeClueModal() {
+            SoundFX.click();
+            document.getElementById('clueModal').classList.add('hidden');
+        }
+        function resetFasesProgress() {
+            SoundFX.erase();
+            triggerHaptic([20, 30, 20]);
+            state.unlockedPhase = 1;
+            localStorage.setItem('senha_unlocked_phase', '1');
             openFasesMenu();
-        });
-        return;
-    }
-    state.currentGuess = "";
-    renderPhaseGuessBoxes();
-    renderPhasePad();
-}
-
-function renderPhaseHistory() {
-    const hP = document.getElementById('phaseHistPlayer');
-    hP.innerHTML = '';
-    state.phaseHistPlayer.forEach(h => {
-        const div = document.createElement('div');
-        div.className = 'flex justify-between px-1 border-b border-zinc-800 pb-0.5 mb-0.5';
-        div.innerHTML = `<span>${h.guess}</span><span>P:${h.bulls} C:${h.cows}</span>`;
-        hP.appendChild(div);
-    });
-}
-
-function startSetupFreePlay() {
-    state.gameMode = 'free';
-    state.playerSecret = "";
-    document.getElementById('chooseHeaderTitle').textContent = "HUMANO VS IA";
-    document.getElementById('chooseSubStatus').textContent = "Números de 1 a 9 (sem repetir)";
-    changeScreen('screen-choose');
-}
-
-function cancelSetupAndMenu() {
-    if (state.gameMode === 'multiplayer' && socket && state.mpRoomCode) {
-        socket.emit('room:leave', { roomCode: state.mpRoomCode });
-        state.mpRoomCode = null;
-    }
-    changeScreen('screen-menu');
-}
-
-function setDifficulty(n) {
-    state.difficulty = n;
-    ['dif1', 'dif2', 'dif3'].forEach((id, idx) => {
-        const btn = document.getElementById(id);
-        if (btn) {
-            if (idx + 1 === n) btn.classList.add('bg-white', 'text-black');
-            else btn.classList.remove('bg-white', 'text-black');
         }
-    });
-}
 
-function setDigits(n) {
-    state.digits = n;
-    state.pool = 9;
-    ['d4', 'd5', 'd6'].forEach((id, idx) => {
-        const btn = document.getElementById(id);
-        if (btn) {
-            const val = idx + 4;
-            if (val === n) btn.classList.add('bg-white', 'text-black');
-            else btn.classList.remove('bg-white', 'text-black');
+        function startPhase(phaseNum) {
+            state.gameMode = 'phase';
+            state.currentPhase = phaseNum;
+            const cfg = getPhaseConfig(phaseNum);
+            state.phaseMaxDigit = cfg.maxDigit;
+            state.phaseSecret = generateRandomSecret(cfg.digits, cfg.maxDigit);
+            state.phaseGuess = [];
+            state.phaseAnnot = new Array(cfg.digits).fill('?');
+            state.gameOver = false;
+            document.getElementById('phaseTitleDisplay').textContent = `ARQ-${String(phaseNum).padStart(2, '0')} // ${cfg.digits} DÍGITOS`;
+            document.getElementById('phasePoolBadge').textContent = `POOL: 1–${cfg.maxDigit}`;
+            document.getElementById('phaseHistPlayer').innerHTML = '';
+            renderPhaseUI();
+            changeScreen('screen-game-phase');
+            SoundFX.deploy();
         }
-    });
-    state.playerSecret = "";
-    buildChoosePad();
-    renderChosen();
-}
 
-function buildChoosePad() {
-    const pad = document.getElementById('choosePad');
-    pad.innerHTML = '';
-    for (let i = 1; i <= 9; i++) {
-        const b = document.createElement('button');
-        b.className = 'btn-retro h-12 font-bold text-lg';
-        b.textContent = i;
-        b.onclick = () => chooseDigit(String(i));
-        pad.appendChild(b);
-    }
-}
+        function renderPhaseUI() {
+            const len = state.phaseSecret.length;
+            const maxDigit = state.phaseMaxDigit;
 
-function renderChosen() {
-    const c = document.getElementById('chosenBoxes');
-    c.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-        const el = document.createElement('div');
-        el.className = 'w-10 h-10 border-wireframe flex items-center justify-center font-bold text-lg ' + (state.playerSecret[i] ? 'bg-white text-black' : 'bg-black text-zinc-600');
-        el.textContent = state.playerSecret[i] || '_';
-        c.appendChild(el);
-    }
-    const btnConfirm = document.getElementById('btnConfirm');
-    btnConfirm.disabled = (state.playerSecret.length !== state.digits) || state.mpSecretSubmitted;
-}
-
-function chooseDigit(d) {
-    if (state.mpSecretSubmitted) return;
-    if (state.playerSecret.length >= state.digits || state.playerSecret.includes(d)) return;
-    state.playerSecret += d;
-    renderChosen();
-}
-
-function clearChosen() {
-    if (state.mpSecretSubmitted) return;
-    state.playerSecret = "";
-    renderChosen();
-}
-
-function confirmChosen() {
-    if (state.playerSecret.length !== state.digits) return;
-    
-    if (state.gameMode === 'multiplayer') {
-        state.mpSecretSubmitted = true;
-        document.getElementById('btnConfirm').disabled = true;
-        document.getElementById('chooseSubStatus').textContent = "Senha enviada! Aguardando o oponente confirmar...";
-        socket.emit('room:set_secret', { roomCode: state.mpRoomCode, secret: state.playerSecret });
-    } else {
-        startGameEngine();
-    }
-}
-
-function randSecret() {
-    const pool = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    let out = "";
-    while (out.length < state.digits) {
-        const idx = Math.floor(Math.random() * pool.length);
-        out += pool.splice(idx, 1)[0];
-    }
-    return out;
-}
-
-function initAICandidates() {
-    state.aiCandidates = null;
-    if (state.digits <= 5 && state.difficulty > 1) {
-        const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        const res = [];
-        function perm(prefix) {
-            if (prefix.length === state.digits) { res.push(prefix); return; }
-            for (let d of digits) { if (prefix.includes(d)) continue; perm(prefix + d); }
-        }
-        perm("");
-        state.aiCandidates = res;
-    }
-}
-
-function startGameEngine() {
-    state.gameMode = 'free';
-    state.aiSecret = randSecret();
-    state.currentGuess = "";
-    state.histAI = [];
-    state.histPlayer = [];
-    state.annotations = {};
-    state.playerNotes = {};
-    initAICandidates();
-    
-    document.getElementById('phaseHeaderTitle').textContent = "IA VS JOGADOR";
-    document.getElementById('opponentNameLabel').textContent = "ADVERSARIO";
-    state.timeLeft = 60;
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    state.timerInterval = setInterval(() => {
-        if (!state.isPaused) {
-            state.timeLeft--;
-            const m = Math.floor(state.timeLeft / 60);
-            const s = state.timeLeft % 60;
-            document.getElementById('gameTimer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
-            if (state.timeLeft <= 0) {
-                clearInterval(state.timerInterval);
-                showGameOverModal('DERROTA', 'Tempo esgotado! A IA venceu.', state.aiSecret, state.histPlayer, () => changeScreen('screen-menu'));
+            const secBoxes = document.getElementById('phaseSecretBoxes');
+            secBoxes.innerHTML = '';
+            for (let i = 0; i < len; i++) {
+                const b = document.createElement('button');
+                b.className = 'w-8 h-9 border border-red-500/50 bg-black text-red-300 font-bold rounded cursor-pointer digit-box-sm';
+                b.textContent = state.phaseAnnot[i];
+                b.onclick = () => {
+                    SoundFX.click();
+                    triggerHaptic(10);
+                    const current = state.phaseAnnot[i];
+                    const next = current === '?' ? '1' : (Number(current) >= maxDigit ? '?' : String(Number(current) + 1));
+                    state.phaseAnnot[i] = next;
+                    renderPhaseUI();
+                };
+                secBoxes.appendChild(b);
             }
+
+            const gBoxes = document.getElementById('phaseGuessBoxes');
+            gBoxes.innerHTML = '';
+            for (let i = 0; i < len; i++) {
+                const val = state.phaseGuess[i] || '';
+                const d = document.createElement('div');
+                d.className = 'w-10 h-11 dw-panel flex items-center justify-center font-bold digit-box-lg ' + (val ? 'border-emerald-400 text-white' : 'text-zinc-600');
+                d.textContent = val || '_';
+                gBoxes.appendChild(d);
+            }
+
+            const pad = document.getElementById('phasePad');
+            pad.innerHTML = '';
+            // Mantém os nove números visíveis; os que não pertencem ao pool ficam bloqueados.
+            for (let n = 1; n <= 9; n++) {
+                const btn = document.createElement('button');
+                const permitido = n <= maxDigit;
+                const jaSelecionado = state.phaseGuess.includes(n);
+
+                btn.className = 'keypad-btn';
+                btn.textContent = n;
+
+                if (!permitido) {
+                    btn.classList.add('keypad-locked');
+                    btn.setAttribute('aria-label', `Número ${n} bloqueado nesta fase`);
+                }
+
+                btn.disabled = !permitido || jaSelecionado || state.phaseGuess.length >= len;
+
+                btn.onclick = () => {
+                    if (permitido && state.phaseGuess.length < len && !state.phaseGuess.includes(n)) {
+                        SoundFX.digit(n);
+                        triggerHaptic(14);
+                        state.phaseGuess.push(n);
+                        renderPhaseUI();
+                    }
+                };
+                pad.appendChild(btn);
+            }
+
+            // Linha final integrada: APAGAR (ícone), 0 (desativado), ENVIAR (ícone)
+            const eraseBtn = document.createElement('button');
+            eraseBtn.className = 'keypad-btn keypad-btn-erase';
+            eraseBtn.innerHTML = ICON_BACKSPACE;
+            eraseBtn.disabled = state.phaseGuess.length === 0;
+            eraseBtn.onclick = undoPhaseGuess;
+            pad.appendChild(eraseBtn);
+
+            const zeroBtn = document.createElement('button');
+            zeroBtn.className = 'keypad-btn';
+            zeroBtn.textContent = '0';
+            zeroBtn.disabled = true;
+            pad.appendChild(zeroBtn);
+
+            const sendBtn = document.createElement('button');
+            sendBtn.className = 'keypad-btn keypad-btn-send';
+            sendBtn.innerHTML = ICON_CHECK;
+            sendBtn.disabled = state.phaseGuess.length !== len;
+            sendBtn.onclick = submitPhaseGuess;
+            pad.appendChild(sendBtn);
         }
-    }, 1000);
 
-    renderGame();
-    updateMultiplayerTurnUI();
-    changeScreen('screen-game');
-}
+        function undoPhaseGuess() {
+            if (!state.phaseGuess.length) return;
+            SoundFX.erase();
+            triggerHaptic(18);
+            state.phaseGuess.pop();
+            renderPhaseUI();
+        }
 
-function openPauseModal() {
-    state.isPaused = true;
-    document.getElementById('pauseConfigBtn').classList.toggle('hidden', state.gameMode === 'multiplayer');
-    document.getElementById('pauseModal').classList.remove('hidden');
-}
+        function submitPhaseGuess() {
+            const len = state.phaseSecret.length;
+            if (state.phaseGuess.length !== len) return;
+            SoundFX.send();
+            triggerHaptic([16, 25, 16]);
+            const guess = [...state.phaseGuess];
+            const res = evaluateGuess(state.phaseSecret, guess);
+            appendHistory('phaseHistPlayer', guess.join(''), res.exact, res.partial, true);
+            state.phaseGuess = [];
 
-function resumeGame() {
-    state.isPaused = false;
-    document.getElementById('pauseModal').classList.add('hidden');
-}
+            if (res.exact === len) {
+                let extraMsg = '';
+                if (state.currentPhase >= state.unlockedPhase && state.currentPhase < 30) {
+                    state.unlockedPhase = state.currentPhase + 1;
+                    localStorage.setItem('senha_unlocked_phase', String(state.unlockedPhase));
+                    const clue = forensicClues.find(c => c.afterPhase === state.currentPhase);
+                    if (clue) extraMsg = ` Nova pista desbloqueada: ${clue.tag}.`;
+                }
+                endMatch(true, `ARQ-${String(state.currentPhase).padStart(2, '0')} decifrado.${extraMsg}`, state.phaseSecret.join(''));
+                return;
+            }
+            renderPhaseUI();
+        }
 
-function pauseToConfig() {
-    resumeGame();
-    changeScreen('screen-config');
-}
-
-function exitGameToMenu() {
-    document.getElementById('pauseModal').classList.add('hidden');
-    document.getElementById('exitConfirmModal').classList.remove('hidden');
-}
-
-function closeExitModal() {
-    document.getElementById('exitConfirmModal').classList.add('hidden');
-}
-
-function confirmExitGame() {
-    closeExitModal();
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    
-    if (state.gameMode === 'multiplayer') {
-        if (socket && state.mpRoomCode) {
-            socket.emit('room:leave', { roomCode: state.mpRoomCode });
+        // ================= DEFINIR SENHA (COM ÍCONES INTEGRADOS) =================
+        function startSetupFreePlay() {
+            clearInterval(state.timerInterval);
+            state.gameMode = 'free';
             state.mpRoomCode = null;
+            state.mpMyTurn = false;
+            state.gameOver = false;
+            state.chosenTemp = [];
+            const difLabel = state.difficulty === 1 ? 'FÁCIL' : state.difficulty === 2 ? 'MÉDIO' : 'DIFÍCIL';
+            document.getElementById('chooseHeaderTitle').textContent = `HUMANO VS IA // ${state.digits} DÍGITOS // ${difLabel}`;
+            document.getElementById('chooseSubStatus').textContent = 'Números de 1 a 9 (sem repetir)';
+            renderChooseUI();
+            changeScreen('screen-choose');
         }
-        changeScreen('screen-menu');
-    } else if (state.gameMode === 'phase') {
-        showGameOverModal('DERROTA', 'Você desistiu da partida.', state.aiSecret, state.phaseHistPlayer, () => openFasesMenu());
-    } else {
-        showGameOverModal('DERROTA', 'Você desistiu da partida.', state.aiSecret, state.histPlayer, () => changeScreen('screen-menu'));
-    }
-}
 
-function showGameOverModal(title, msg, secret, hist, callback) {
-    const modal = document.getElementById('gameOverModal');
-    document.getElementById('modalPhaseTitle').textContent = 
-        state.gameMode === 'phase' ? `FASE ${state.currentPhase}` : 
-        state.gameMode === 'multiplayer' ? `SALA ${state.mpRoomCode}` : 'HUMANO VS IA';
-
-    const statusBox = document.getElementById('gameOverStatusBox');
-    const titleEl = document.getElementById('gameOverTitle');
-    titleEl.textContent = title;
-    document.getElementById('gameOverSubtitle').textContent = msg;
-    
-    if (title.includes('VITÓRIA')) {
-        statusBox.className = 'border-green-wire p-3 text-center bg-black';
-        titleEl.className = 'text-xl font-bold tracking-widest text-green-500';
-    } else {
-        statusBox.className = 'border-red-wire p-3 text-center bg-black';
-        titleEl.className = 'text-xl font-bold tracking-widest text-red-500';
-    }
-
-    const secretBoxesEl = document.getElementById('modalSecretBoxes');
-    secretBoxesEl.innerHTML = '';
-    for (const ch of secret) {
-        const el = document.createElement('div');
-        el.className = 'w-6 h-6 border border-white flex items-center justify-center font-bold text-xs text-white bg-black';
-        el.textContent = ch;
-        secretBoxesEl.appendChild(el);
-    }
-
-    document.getElementById('gameOverGuessesCount').textContent = hist.length;
-    const histEl = document.getElementById('modalHistPlayer');
-    histEl.innerHTML = '';
-    hist.forEach(h => {
-        const div = document.createElement('div');
-        div.className = 'flex justify-between px-1 border-b border-zinc-800 pb-0.5 mb-0.5';
-        div.innerHTML = `<span>${h.guess}</span><span>P:${h.bulls} C:${h.cows}</span>`;
-        histEl.appendChild(div);
-    });
-
-    modal.classList.remove('hidden');
-    window.gameOverCallback = callback;
-}
-
-function closeGameOverModal() {
-    document.getElementById('gameOverModal').classList.add('hidden');
-    if (window.gameOverCallback) {
-        window.gameOverCallback();
-        window.gameOverCallback = null;
-    }
-}
-
-function renderGame() {
-    const adv = document.getElementById('adversaryBoxes');
-    adv.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-        const el = document.createElement('div');
-        el.className = 'w-8 h-8 border border-red-500 flex items-center justify-center text-[10px] cursor-pointer hover:bg-zinc-800';
-        el.textContent = state.playerNotes[i] || '?';
-        el.onclick = () => {
-            let val = prompt(`Digite o número guia para a posição ${i+1}:`, state.playerNotes[i] || '');
-            if (val !== null) {
-                state.playerNotes[i] = val.trim().slice(-1);
-                renderGame();
+        function renderChooseUI() {
+            const boxes = document.getElementById('chosenBoxes');
+            boxes.innerHTML = '';
+            for (let i = 0; i < state.digits; i++) {
+                const val = state.chosenTemp[i] || '';
+                const div = document.createElement('div');
+                div.className = 'w-11 h-12 dw-panel flex items-center justify-center font-bold digit-box-xl ' + (val ? 'border-emerald-400 text-emerald-300' : 'text-zinc-600');
+                div.textContent = val || '_';
+                boxes.appendChild(div);
             }
-        };
-        adv.appendChild(el);
-    }
 
-    const pSec = document.getElementById('playerSecretBoxes');
-    pSec.innerHTML = '';
-    for (const ch of state.playerSecret.split('')) {
-        const el = document.createElement('div');
-        el.className = 'w-8 h-8 border border-green-500 flex items-center justify-center text-[10px] bg-zinc-900';
-        el.textContent = ch;
-        pSec.appendChild(el);
-    }
+            const pad = document.getElementById('choosePad');
+            pad.innerHTML = '';
+            for (let n = 1; n <= 9; n++) {
+                const btn = document.createElement('button');
+                btn.className = 'keypad-btn';
+                btn.textContent = n;
+                btn.disabled = state.chosenTemp.includes(n) || state.chosenTemp.length >= state.digits;
+                btn.onclick = () => {
+                    if (state.chosenTemp.length < state.digits && !state.chosenTemp.includes(n)) {
+                        SoundFX.digit(n);
+                        triggerHaptic(14);
+                        state.chosenTemp.push(n);
+                        renderChooseUI();
+                    }
+                };
+                pad.appendChild(btn);
+            }
 
-    renderGuessPad();
-    renderGuessBoxes();
-    renderHistory();
-    renderAnnotGrid();
-}
+            const eraseBtn = document.createElement('button');
+            eraseBtn.className = 'keypad-btn keypad-btn-erase';
+            eraseBtn.innerHTML = ICON_BACKSPACE;
+            eraseBtn.disabled = state.chosenTemp.length === 0;
+            eraseBtn.onclick = clearChosen;
+            pad.appendChild(eraseBtn);
 
-function renderGuessPad() {
-    const pad = document.getElementById('guessPad');
-    pad.innerHTML = '';
-    for (let i = 1; i <= 9; i++) {
-        const b = document.createElement('button');
-        b.className = 'btn-retro h-8 font-bold text-xs flex items-center justify-center';
-        b.textContent = i;
-        if (state.currentGuess.includes(String(i))) b.classList.add('opacity-30', 'cursor-not-allowed');
-        b.onclick = () => appendGuess(String(i));
-        pad.appendChild(b);
-    }
-}
+            const zeroBtn = document.createElement('button');
+            zeroBtn.className = 'keypad-btn';
+            zeroBtn.textContent = '0';
+            zeroBtn.disabled = true;
+            pad.appendChild(zeroBtn);
 
-function renderGuessBoxes() {
-    const gb = document.getElementById('guessBoxes');
-    gb.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-        const el = document.createElement('div');
-        el.className = 'w-8 h-8 border-wireframe flex items-center justify-center font-bold text-xs ' + (state.currentGuess[i] ? 'bg-white text-black' : 'bg-black text-zinc-600');
-        el.textContent = state.currentGuess[i] || '_';
-        gb.appendChild(el);
-    }
-    const sendBtn = document.getElementById('sendBtn');
-    if (state.gameMode === 'multiplayer') {
-        sendBtn.disabled = !state.mpMyTurn || (state.currentGuess.length !== state.digits);
-    } else {
-        sendBtn.disabled = state.currentGuess.length !== state.digits;
-    }
-}
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = 'keypad-btn keypad-btn-send';
+            confirmBtn.innerHTML = ICON_CHECK;
+            confirmBtn.disabled = state.chosenTemp.length !== state.digits;
+            confirmBtn.onclick = confirmChosen;
+            pad.appendChild(confirmBtn);
+        }
 
-function appendGuess(d) {
-    if (state.currentGuess.length >= state.digits || state.currentGuess.includes(d)) return;
-    state.currentGuess += d;
-    renderGuessBoxes();
-    renderGuessPad();
-}
+        function clearChosen() {
+            if (!state.chosenTemp.length) return;
+            SoundFX.erase();
+            triggerHaptic(18);
+            state.chosenTemp.pop();
+            renderChooseUI();
+        }
 
-function undoGuess() {
-    state.currentGuess = state.currentGuess.slice(0, -1);
-    renderGuessBoxes();
-    renderGuessPad();
-}
+        function confirmChosen() {
+            if (state.chosenTemp.length !== state.digits) return;
+            SoundFX.send();
+            triggerHaptic([16, 25, 16]);
+            state.playerSecret = [...state.chosenTemp];
+            if (state.gameMode === 'mp') {
+                document.getElementById('chooseSubStatus').textContent = 'Senha enviada! Aguardando oponente...';
+                if (state.socket) state.socket.emit('set_secret', { roomCode: state.mpRoomCode, secret: state.playerSecret });
+                return;
+            }
+            startFreePlayMatch();
+        }
 
-function evaluate(guess, secret) {
-    let bulls = 0, cows = 0;
-    for (let i = 0; i < guess.length; i++) {
-        if (guess[i] === secret[i]) bulls++;
-        else if (secret.includes(guess[i])) cows++;
-    }
-    return { bulls, cows };
-}
+        function cancelSetupAndMenu() {
+            if (state.gameMode === 'mp' && state.socket && state.mpRoomCode) {
+                state.socket.emit('leave_room', { roomCode: state.mpRoomCode });
+            }
+            state.gameMode = 'free';
+            changeScreen('screen-menu');
+        }
 
-function submitGuess() {
-    if (state.currentGuess.length !== state.digits) return;
+        // ================= PARTIDA PRINCIPAL =================
+        function startFreePlayMatch() {
+            state.gameMode = 'free';
+            state.aiSecret = generateRandomSecret(state.digits, 9);
+            state.currentGuess = [];
+            state.playerTurn = true;
+            state.gameOver = false;
+            state.aiCandidates = generateAllPermutations(state.digits);
+            state.annotStates = {};
+            const difLabel = state.difficulty === 1 ? 'FÁCIL' : state.difficulty === 2 ? 'MÉDIO' : 'DIFÍCIL';
+            document.getElementById('phaseHeaderTitle').textContent = `IA VS JOGADOR (${difLabel})`;
+            document.getElementById('opponentNameLabel').textContent = 'ADVERSÁRIO (CORVUS)';
+            document.getElementById('histPlayer').innerHTML = '';
+            document.getElementById('histAI').innerHTML = '';
+            setupGameBoardUI();
+            changeScreen('screen-game');
+            SoundFX.deploy();
+            startTurnTimer();
+        }
 
-    // Fluxo Multiplayer Online: envia o palpite ao servidor validar
-    if (state.gameMode === 'multiplayer') {
-        if (!state.mpMyTurn) return;
-        document.getElementById('sendBtn').disabled = true;
-        socket.emit('guess:submit', { roomCode: state.mpRoomCode, guess: state.currentGuess });
-        return;
-    }
+        function setupGameBoardUI() {
+            const adv = document.getElementById('adversaryBoxes');
+            adv.innerHTML = '';
+            for (let i = 0; i < state.digits; i++) {
+                const box = document.createElement('div');
+                box.className = 'w-7 h-8 border border-red-500/40 bg-black/60 rounded flex items-center justify-center digit-box-sm';
+                box.textContent = '?';
+                adv.appendChild(box);
+            }
 
-    // Fluxo Offline (Humano vs IA)
-    const r = evaluate(state.currentGuess, state.aiSecret);
-    state.histPlayer.unshift({ guess: state.currentGuess, bulls: r.bulls, cows: r.cows });
-    if (r.bulls === state.digits) {
-        if (state.timerInterval) clearInterval(state.timerInterval);
-        showGameOverModal('VITÓRIA!', 'Você descobriu a senha do adversário!', state.aiSecret, state.histPlayer, () => changeScreen('screen-menu'));
-        return;
-    }
-    aiTurn();
-    state.currentGuess = "";
-    renderGuessBoxes();
-    renderGuessPad();
-    renderHistory();
-}
+            const sec = document.getElementById('playerSecretBoxes');
+            sec.innerHTML = '';
+            state.playerSecret.forEach(num => {
+                const box = document.createElement('div');
+                box.className = 'w-7 h-8 border border-emerald-500/40 bg-black/60 rounded flex items-center justify-center digit-box-sm';
+                box.textContent = num;
+                sec.appendChild(box);
+            });
 
-function aiTurn() {
-    let aiGuess = "";
-    if (state.aiCandidates && state.aiCandidates.length > 0) {
-        const idx = Math.floor(Math.random() * state.aiCandidates.length);
-        aiGuess = state.aiCandidates.splice(idx, 1)[0];
-    } else {
-        aiGuess = randSecret();
-    }
-    const r = evaluate(aiGuess, state.playerSecret);
-    state.histAI.unshift({ guess: aiGuess, bulls: r.bulls, cows: r.cows });
-    if (r.bulls === state.digits) {
-        if (state.timerInterval) clearInterval(state.timerInterval);
-        showGameOverModal('DERROTA', `A IA descobriu sua senha (${state.playerSecret}) primeiro!`, state.aiSecret, state.histPlayer, () => changeScreen('screen-menu'));
-    }
-}
+            const annot = document.getElementById('annotGrid');
+            annot.innerHTML = '';
+            for (let n = 1; n <= 9; n++) {
+                state.annotStates[n] = 0;
+                const cell = document.createElement('button');
+                cell.id = 'annot-' + n;
+                cell.className = 'h-7 annot-cell-num font-bold border border-white/15 bg-black/70 text-zinc-400 rounded cursor-pointer';
+                cell.textContent = n;
+                cell.onclick = () => toggleAnnot(n);
+                annot.appendChild(cell);
+            }
 
-function renderHistory() {
-    const hP = document.getElementById('histPlayer');
-    const hA = document.getElementById('histAI');
-    hP.innerHTML = '';
-    state.histPlayer.forEach(h => {
-        const div = document.createElement('div');
-        div.className = 'flex justify-between px-1 border-b border-zinc-800 pb-0.5 mb-0.5';
-        div.innerHTML = `<span>${h.guess}</span><span>P:${h.bulls} C:${h.cows}</span>`;
-        hP.appendChild(div);
-    });
-    hA.innerHTML = '';
-    state.histAI.forEach(h => {
-        const div = document.createElement('div');
-        div.className = 'flex justify-between px-1 border-b border-zinc-800 pb-0.5 mb-0.5';
-        div.innerHTML = `<span>${h.guess}</span><span>P:${h.bulls} C:${h.cows}</span>`;
-        hA.appendChild(div);
-    });
-}
+            updateTurnUI();
+        }
 
-function renderAnnotGrid() {
-    const grid = document.getElementById('annotGrid');
-    grid.innerHTML = '';
-    for (let i = 1; i <= 9; i++) {
-        const d = String(i);
-        const cell = document.createElement('div');
-        const status = state.annotations[d];
-        let bgStyle = 'bg-black text-white border border-zinc-700';
-        if (status === 'V') bgStyle = 'bg-green-600 text-white font-bold';
-        if (status === 'F') bgStyle = 'bg-red-600 text-white font-bold';
-        cell.className = `h-5 flex items-center justify-center cursor-pointer text-[9px] font-bold ${bgStyle}`;
-        cell.textContent = d;
-        cell.onclick = () => toggleAnnotation(d);
-        grid.appendChild(cell);
-    }
-}
+        function toggleAnnot(n) {
+            SoundFX.click();
+            triggerHaptic(10);
+            state.annotStates[n] = (state.annotStates[n] + 1) % 3;
+            const el = document.getElementById('annot-' + n);
+            if (!el) return;
+            if (state.annotStates[n] === 0) {
+                el.className = 'h-7 annot-cell-num font-bold border rounded cursor-pointer border-white/15 bg-black/70 text-zinc-400';
+                el.textContent = n;
+            } else if (state.annotStates[n] === 1) {
+                el.className = 'h-7 annot-cell-num font-bold border rounded cursor-pointer border-emerald-400 bg-emerald-950 text-emerald-300';
+                el.textContent = n + '✓';
+            } else {
+                el.className = 'h-7 annot-cell-num font-bold border rounded cursor-pointer border-red-500 bg-red-950 text-red-300';
+                el.textContent = n + '×';
+            }
+        }
 
-function toggleAnnotation(digit) {
-    const cur = state.annotations[digit];
-    if (!cur) state.annotations[digit] = 'V';
-    else if (cur === 'V') state.annotations[digit] = 'F';
-    else delete state.annotations[digit];
-    renderAnnotGrid();
-}
-</script>
+        function updateTurnUI() {
+            const isMyTurn = state.gameMode === 'mp' ? state.mpMyTurn : state.playerTurn;
+            const turnText = document.getElementById('turnIndicatorText');
+            const dot = document.getElementById('turnPulseDot');
+            const histPlayer = document.getElementById('histPlayer');
+            const histAI = document.getElementById('histAI');
+            const notice = document.getElementById('historyTurnNotice');
+            const panelTitle = document.getElementById('historyPanelTitle');
+            const tabCount = document.getElementById('tabMovesCount');
+
+            if (isMyTurn) {
+                turnText.textContent = 'SUA VEZ!';
+                turnText.className = 'text-[10px] text-emerald-400 font-bold tracking-wider mb-1';
+                dot.className = 'pulse-dot bg-emerald-400 absolute top-2 right-2';
+                histPlayer.classList.remove('hidden');
+                histAI.classList.add('hidden');
+                panelTitle.textContent = 'HISTÓRICO DE LANCES';
+                notice.className = 'mt-1 pt-1 border-t border-white/10 text-[8px] text-emerald-400/90 tracking-wider shrink-0 flex items-center space-x-1';
+                notice.innerHTML = '<span class="pulse-dot bg-emerald-400"></span><span>SUA VEZ: EXIBINDO APENAS SEUS LANCES &amp; ANOTAÇÕES</span>';
+                tabCount.textContent = `LANCES (${histPlayer.children.length})`;
+            } else {
+                turnText.textContent = state.gameMode === 'mp' ? 'VEZ DO OPONENTE...' : 'CORVUS CALCULANDO...';
+                turnText.className = 'text-[10px] text-red-400 font-bold tracking-wider mb-1';
+                dot.className = 'pulse-dot bg-red-500 absolute top-2 right-2';
+                histPlayer.classList.add('hidden');
+                histAI.classList.remove('hidden');
+                panelTitle.textContent = 'LANCES DO ADVERSÁRIO';
+                notice.className = 'mt-1 pt-1 border-t border-red-500/20 text-[8px] text-red-400/90 tracking-wider shrink-0 flex items-center space-x-1';
+                notice.innerHTML = '<span class="pulse-dot bg-red-500"></span><span>VEZ DO INIMIGO: EXIBE LANCES DO ADVERSÁRIO COM SENHA OCULTA</span>';
+                tabCount.textContent = `INIMIGO (${histAI.children.length})`;
+            }
+
+            const gBoxes = document.getElementById('guessBoxes');
+            gBoxes.innerHTML = '';
+            for (let i = 0; i < state.digits; i++) {
+                const val = state.currentGuess[i] || '';
+                const div = document.createElement('div');
+                div.className = 'w-10 h-11 dw-panel flex items-center justify-center font-bold digit-box-lg ' +
+                    (val ? 'border-emerald-400 text-white' : 'text-zinc-600');
+                div.textContent = val || '_';
+                gBoxes.appendChild(div);
+            }
+
+            const pad = document.getElementById('guessPad');
+            pad.innerHTML = '';
+            for (let n = 1; n <= 9; n++) {
+                const btn = document.createElement('button');
+                btn.className = 'keypad-btn';
+                btn.textContent = n;
+                btn.disabled = !isMyTurn || state.gameOver || state.currentGuess.includes(n) || state.currentGuess.length >= state.digits;
+                btn.onclick = () => {
+                    if (state.currentGuess.length < state.digits && !state.currentGuess.includes(n)) {
+                        SoundFX.digit(n);
+                        triggerHaptic(14);
+                        state.currentGuess.push(n);
+                        updateTurnUI();
+                    }
+                };
+                pad.appendChild(btn);
+            }
+
+            const eraseBtn = document.createElement('button');
+            eraseBtn.className = 'keypad-btn keypad-btn-erase';
+            eraseBtn.innerHTML = ICON_BACKSPACE;
+            eraseBtn.disabled = !isMyTurn || state.gameOver || state.currentGuess.length === 0;
+            eraseBtn.onclick = undoGuess;
+            pad.appendChild(eraseBtn);
+
+            const zeroBtn = document.createElement('button');
+            zeroBtn.className = 'keypad-btn';
+            zeroBtn.textContent = '0';
+            zeroBtn.disabled = true;
+            pad.appendChild(zeroBtn);
+
+            const sendBtn = document.createElement('button');
+            sendBtn.className = 'keypad-btn keypad-btn-send';
+            sendBtn.innerHTML = ICON_CHECK;
+            sendBtn.disabled = !isMyTurn || state.gameOver || state.currentGuess.length !== state.digits;
+            sendBtn.onclick = submitGuess;
+            pad.appendChild(sendBtn);
+        }
+
+        function undoGuess() {
+            const isMyTurn = state.gameMode === 'mp' ? state.mpMyTurn : state.playerTurn;
+            if (!isMyTurn || state.gameOver || !state.currentGuess.length) return;
+            SoundFX.erase();
+            triggerHaptic(18);
+            state.currentGuess.pop();
+            updateTurnUI();
+        }
+
+        function submitGuess() {
+            if (state.gameOver || state.currentGuess.length !== state.digits) return;
+            if (state.gameMode === 'mp') {
+                if (!state.mpMyTurn) return;
+                SoundFX.send();
+                triggerHaptic([16, 25, 16]);
+                const guessToSend = [...state.currentGuess];
+                state.currentGuess = [];
+                state.mpMyTurn = false;
+                updateTurnUI();
+                if (state.socket) state.socket.emit('submit_guess', { roomCode: state.mpRoomCode, guess: guessToSend });
+                return;
+            }
+            if (!state.playerTurn) return;
+            SoundFX.send();
+            triggerHaptic([16, 25, 16]);
+            const guess = [...state.currentGuess];
+            const res = evaluateGuess(state.aiSecret, guess);
+            appendHistory('histPlayer', guess.join(''), res.exact, res.partial, true);
+            state.currentGuess = [];
+
+            if (res.exact === state.digits) {
+                endMatch(true, 'Você decifrou a senha do Protocolo Corvus.', state.aiSecret.join(''));
+                return;
+            }
+
+            state.playerTurn = false;
+            resetTurnTimer();
+            updateTurnUI();
+            setTimeout(() => { if (!state.gameOver) executeAITurn(); }, 650);
+        }
+
+        function executeAITurn() {
+            let aiGuess;
+            if (state.difficulty === 1 || state.aiCandidates.length === 0) aiGuess = generateRandomSecret(state.digits, 9);
+            else if (state.difficulty === 2) aiGuess = state.aiCandidates[Math.floor(Math.random() * state.aiCandidates.length)];
+            else aiGuess = state.aiCandidates[0];
+
+            const res = evaluateGuess(state.playerSecret, aiGuess);
+            appendHistory('histAI', aiGuess.join(''), res.exact, res.partial, false);
+            state.aiCandidates = state.aiCandidates.filter(cand => {
+                const sim = evaluateGuess(cand, aiGuess);
+                return sim.exact === res.exact && sim.partial === res.partial;
+            });
+
+            if (res.exact === state.digits) {
+                endMatch(false, 'Corvus decifrou sua senha antes de você.', state.aiSecret.join(''));
+                return;
+            }
+            state.playerTurn = true;
+            resetTurnTimer();
+            updateTurnUI();
+        }
+
+        function appendHistory(containerId, codeStr, exact, partial, isPlayer = true) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const moveNum = box.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center border-b border-white/10 py-1 px-1.5 rounded bg-black/40 hist-num';
+            const spacedCode = codeStr.split('').join(' ');
+            const dotClass = isPlayer ? 'text-emerald-400' : 'text-red-400';
+            row.innerHTML = `<span class="${dotClass} font-bold">• ${moveNum}°</span><span class="font-bold tracking-wider">${spacedCode}</span><span class="opacity-85">→ ${exact}P ${partial}C</span>`;
+            box.prepend(row);
+        }
+
+        function startTurnTimer() {
+            clearInterval(state.timerInterval);
+            state.timerSeconds = 60;
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                if (state.gameOver) { clearInterval(state.timerInterval); return; }
+                state.timerSeconds--;
+                updateTimerDisplay();
+                if (state.timerSeconds <= 0) {
+                    if (state.gameMode === 'free') {
+                        if (state.playerTurn) {
+                            SoundFX.error();
+                            triggerHaptic([30, 40, 30]);
+                            state.playerTurn = false;
+                            state.currentGuess = [];
+                            resetTurnTimer();
+                            updateTurnUI();
+                            setTimeout(executeAITurn, 500);
+                        } else {
+                            state.playerTurn = true;
+                            resetTurnTimer();
+                            updateTurnUI();
+                        }
+                    } else {
+                        resetTurnTimer();
+                    }
+                }
+            }, 1000);
+        }
+        function resetTurnTimer() { state.timerSeconds = 60; updateTimerDisplay(); }
+        function updateTimerDisplay() {
+            const el = document.getElementById('gameTimer');
+            if (!el) return;
+            el.textContent = `${String(Math.floor(state.timerSeconds / 60)).padStart(2, '0')}:${String(state.timerSeconds % 60).padStart(2, '0')}`;
+        }
+
+        // ================= MULTIPLAYER =================
+        const defaultMpFriends = [
+            { id: 'OP-102', name: 'SUZY_CORVUS', status: 'ONLINE' },
+            { id: 'OP-219', name: 'LUCAS_09', status: 'OFFLINE' },
+            { id: 'OP-304', name: 'ANA_DATAWORKS', status: 'ONLINE' }
+        ];
+        function getMpFriends() {
+            try {
+                const raw = localStorage.getItem('senha_mp_friends');
+                if (!raw) { localStorage.setItem('senha_mp_friends', JSON.stringify(defaultMpFriends)); return [...defaultMpFriends]; }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...defaultMpFriends];
+            } catch (_) { return [...defaultMpFriends]; }
+        }
+        function saveMpFriends(list) { localStorage.setItem('senha_mp_friends', JSON.stringify(list)); }
+        function setMpBannerNotice(msg, colorClass = 'text-cyan-300') {
+            const banner = document.getElementById('mpStatusBanner');
+            if (banner) banner.innerHTML = `<span class="${colorClass}">${msg}</span>`;
+        }
+        function addMpFriend() {
+            const input = document.getElementById('mpFriendAddInput');
+            if (!input) return;
+            const cleanName = input.value.trim().toUpperCase();
+            if (!cleanName) return;
+            const list = getMpFriends();
+            if (list.some(f => f.name === cleanName)) {
+                SoundFX.error();
+                setMpBannerNotice(`OPERADOR ${cleanName} JÁ ESTÁ NA LISTA.`, 'text-amber-400');
+                return;
+            }
+            list.unshift({ id: `OP-${Math.floor(100 + Math.random() * 899)}`, name: cleanName, status: 'SALVO' });
+            saveMpFriends(list);
+            input.value = '';
+            renderMpFriendsList();
+            SoundFX.send();
+            triggerHaptic(14);
+            setMpBannerNotice(`${cleanName} ADICIONADO À LISTA LOCAL.`, 'text-emerald-400');
+        }
+        async function shareMpInvite(friendName) {
+            SoundFX.click();
+            triggerHaptic(12);
+            const roomCode = state.mpRoomCode || document.getElementById('mpRoomCodeDisplay')?.textContent?.trim();
+            const hasRoom = roomCode && roomCode !== '----';
+            const shareText = hasRoom ? `SENHA // DUELO 1V1 — Convite para ${friendName}: entre na sala ${roomCode}.` : `SENHA // DUELO 1V1 — Operador ${friendName} na lista de contatos (prévia).`;
+            if (navigator.share) { try { await navigator.share({ title: 'SENHA // 1V1', text: shareText }); setMpBannerNotice(`CONVITE COMPARTILHADO PARA ${friendName}.`, 'text-emerald-400'); return; } catch (_) {} }
+            if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(shareText); setMpBannerNotice(`TEXTO COPIADO PARA COMPARTILHAR COM ${friendName}.`, 'text-cyan-300'); return; } catch (_) {} }
+            setMpBannerNotice(shareText, 'text-zinc-300');
+        }
+        function renderMpFriendsList() {
+            const container = document.getElementById('mpFriendsList');
+            if (!container) return;
+            const query = (document.getElementById('mpFriendSearch')?.value || '').trim().toUpperCase();
+            const friends = getMpFriends().filter(f => f.name.toUpperCase().includes(query) || f.id.toUpperCase().includes(query));
+            container.innerHTML = '';
+            if (friends.length === 0) { container.innerHTML = '<div class="text-[9px] text-zinc-500 text-center py-2">NENHUM OPERADOR ENCONTRADO.</div>'; return; }
+            friends.forEach(friend => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-[#07090b] border border-white/10 rounded px-2 py-1';
+                const info = document.createElement('div');
+                info.className = 'flex items-center space-x-1.5 min-w-0';
+                info.innerHTML = `<span class="pulse-dot ${friend.status === 'ONLINE' ? 'bg-emerald-400' : 'bg-zinc-600'} shrink-0"></span><span class="text-[9.5px] font-bold text-zinc-200 truncate">${friend.name}</span><span class="text-[8px] text-zinc-500 shrink-0">${friend.id}</span>`;
+                const shareBtn = document.createElement('button');
+                shareBtn.className = 'btn-dw px-2 py-0.5 text-[8.5px] font-bold text-cyan-300 border-cyan-500/30 shrink-0 cursor-pointer';
+                shareBtn.textContent = 'COMPARTILHAR';
+                shareBtn.onclick = () => shareMpInvite(friend.name);
+                row.appendChild(info);
+                row.appendChild(shareBtn);
+                container.appendChild(row);
+            });
+        }
+        function openMultiplayerLobby() {
+            changeScreen('screen-mp-lobby');
+            renderMpFriendsList();
+            const banner = document.getElementById('mpStatusBanner');
+            if (!SERVER_URL) { banner.innerHTML = '<span class="text-amber-400">Configure SERVER_URL para 1v1 online. Lista de amigos ativa (prévia).</span>'; return; }
+            if (!state.socket) {
+                banner.textContent = 'Conectando ao servidor DataWorks...';
+                state.socket = io(SERVER_URL, { transports: ['websocket', 'polling'] });
+                state.socket.on('connect', () => { banner.innerHTML = '<span class="text-emerald-400">Conectado ao servidor online.</span>'; });
+                state.socket.on('disconnect', () => { banner.innerHTML = '<span class="text-red-400">Desconectado do servidor.</span>'; });
+                state.socket.on('room_created', ({ roomCode }) => {
+                    state.mpRoomCode = roomCode; state.mpIsHost = true;
+                    document.getElementById('mpRoomCodeDisplay').textContent = roomCode;
+                    document.getElementById('mpCreatedRoomBox').classList.remove('hidden');
+                });
+                state.socket.on('room_joined', ({ roomCode, digits }) => {
+                    state.mpRoomCode = roomCode; state.digits = digits || 4; state.gameMode = 'mp'; state.chosenTemp = [];
+                    document.getElementById('chooseHeaderTitle').textContent = `SALA ${roomCode} // ${state.digits} DÍGITOS`;
+                    document.getElementById('chooseSubStatus').textContent = 'Defina sua senha secreta para o duelo';
+                    renderChooseUI();
+                    changeScreen('screen-choose');
+                });
+                state.socket.on('match_start', ({ firstTurn }) => {
+                    state.gameMode = 'mp'; state.mpMyTurn = (firstTurn === state.socket.id); state.currentGuess = []; state.gameOver = false;
+                    document.getElementById('phaseHeaderTitle').textContent = `DUELO 1V1 // SALA ${state.mpRoomCode}`;
+                    document.getElementById('opponentNameLabel').textContent = 'ADVERSÁRIO REMOTO';
+                    document.getElementById('histPlayer').innerHTML = '';
+                    document.getElementById('histAI').innerHTML = '';
+                    setupGameBoardUI();
+                    changeScreen('screen-game');
+                    startTurnTimer();
+                });
+                state.socket.on('guess_result', ({ playerId, guess, exact, partial, nextTurn }) => {
+                    const isMine = playerId === state.socket.id;
+                    appendHistory(isMine ? 'histPlayer' : 'histAI', guess.join(''), exact, partial, isMine);
+                    state.mpMyTurn = (nextTurn === state.socket.id);
+                    resetTurnTimer();
+                    updateTurnUI();
+                });
+                state.socket.on('match_over', ({ winnerId, secret }) => {
+                    const won = winnerId === state.socket.id;
+                    endMatch(won, won ? 'Você quebrou a senha do oponente!' : 'Seu oponente decifrou sua senha primeiro.', secret ? secret.join('') : '----');
+                });
+                state.socket.on('error_msg', ({ message }) => { banner.innerHTML = `<span class="text-red-400">${message}</span>`; });
+            }
+        }
+        function createMultiplayerRoom() {
+            SoundFX.click();
+            if (!state.socket || !state.socket.connected) { openMultiplayerLobby(); return; }
+            state.digits = parseInt(document.getElementById('mpCreateDigits').value, 10);
+            state.socket.emit('create_room', { digits: state.digits });
+        }
+        function joinMultiplayerRoom() {
+            SoundFX.click();
+            if (!state.socket || !state.socket.connected) { openMultiplayerLobby(); return; }
+            const code = document.getElementById('mpJoinCodeInput').value.trim().toUpperCase();
+            if (!code) return;
+            state.socket.emit('join_room', { roomCode: code });
+        }
+        function leaveMultiplayerLobby() { changeScreen('screen-menu'); }
+
+        // ================= MODAIS =================
+        function openPauseModal() { SoundFX.click(); triggerHaptic(14); document.getElementById('pauseModal').classList.remove('hidden'); }
+        function resumeGame() { SoundFX.click(); document.getElementById('pauseModal').classList.add('hidden'); }
+        function pauseToConfig() {
+            state.pausedFromScreen = state.gameMode === 'phase' ? 'screen-game-phase' : 'screen-game';
+            document.getElementById('pauseModal').classList.add('hidden');
+            changeScreen('screen-config');
+        }
+        function exitGameToMenu() { SoundFX.click(); document.getElementById('pauseModal').classList.add('hidden'); document.getElementById('exitConfirmModal').classList.remove('hidden'); }
+        function closeExitModal() { SoundFX.click(); document.getElementById('exitConfirmModal').classList.add('hidden'); }
+        function confirmExitGame() {
+            SoundFX.erase(); triggerHaptic(24); clearInterval(state.timerInterval); state.gameOver = true;
+            document.getElementById('exitConfirmModal').classList.add('hidden');
+            if (state.gameMode === 'mp' && state.socket && state.mpRoomCode) state.socket.emit('leave_room', { roomCode: state.mpRoomCode });
+            changeScreen('screen-menu');
+        }
+        function openExtractedTestFile() {
+            const phaseLabel = String(state.currentPhase).padStart(2, '0');
+            openClueModal({
+                tag: '[ARQUIVO EXTRAÍDO // TESTE]',
+                title: `DOC_TESTE_CORVUS_${phaseLabel}.TXT`,
+                body: `REGISTRO DE EXTRAÇÃO // SESSÃO ${phaseLabel}\n\nArquivo descriptografado com sucesso do nó Corvus. Os fragmentos numéricos confirmam atividade no servidor subsolo da Império DataWorks.`
+            });
+        }
+        function endMatch(isVictory, subtitle, enemySecretStr) {
+            clearInterval(state.timerInterval); state.gameOver = true; updateStats(isVictory);
+            if (isVictory) { SoundFX.win(); triggerHaptic([35, 45, 70]); } else { SoundFX.lose(); triggerHaptic([80, 50, 80]); }
+            const sessionCode = state.gameMode === 'phase' ? `SESSÃO ${String(state.currentPhase).padStart(2, '0')}` : state.gameMode === 'mp' ? `DUELO ${state.mpRoomCode || '1V1'}` : 'SESSÃO IA';
+            document.getElementById('modalPhaseTitle').textContent = `${sessionCode} // PROTOCOLO CORVUS — ${isVictory ? 'CONCLUÍDO' : 'ABORTADO'}`;
+            const statusBox = document.getElementById('gameOverStatusBox');
+            const title = document.getElementById('gameOverTitle');
+            const sub = document.getElementById('gameOverSubtitle');
+            const secretBoxes = document.getElementById('revealEnemySecretBoxes');
+            const secretCaption = document.getElementById('revealSecretCaption');
+            const progressRow = document.getElementById('victoryProgressRow');
+            const telemetryBox = document.getElementById('gameOverTelemetryBox');
+            const openFileBtn = document.getElementById('btnOpenExtractedFile');
+            const nextBtn = document.getElementById('btnNextPhase');
+            const retryBtn = document.getElementById('btnPlayAgain');
+            const footerNote = document.getElementById('gameOverFooterNote');
+            secretBoxes.innerHTML = String(enemySecretStr || '----').split('').map(d => `<div class="go-digit-box ${isVictory ? 'victory' : 'defeat'}">${d}</div>`).join('');
+            const attemptsCount = state.gameMode === 'phase' ? document.getElementById('phaseHistPlayer').children.length : document.getElementById('histPlayer').children.length;
+            if (isVictory) {
+                statusBox.className = 'dw-green p-3 text-center';
+                title.textContent = '[ ACESSO AUTORIZADO ]';
+                sub.textContent = 'NÚCLEO DE DADOS DECRIPTOGRAFADO';
+                secretCaption.textContent = 'SENHA DECIFRADA // INTEGRIDADE: 100%';
+                progressRow.classList.remove('hidden');
+                const testFileName = state.gameMode === 'phase' ? `DOC_TESTE_CORVUS_${String(state.currentPhase).padStart(2, '0')}.TXT` : 'LOG_PROTOCOLO_CORVUS.TXT';
+                telemetryBox.innerHTML = `<div>• ARQUIVO EXTRAÍDO: <span class="text-white font-bold">${testFileName}</span></div><div>• TENTATIVAS UTILIZADAS: ${Math.max(1, attemptsCount)}</div><div>• STATUS: ${subtitle}</div><div>• EFICIÊNCIA: +180 XP // OPERADOR</div>`;
+                openFileBtn.classList.remove('hidden'); retryBtn.classList.add('hidden');
+                footerNote.textContent = 'DADOS ADICIONADOS AO SEU INVENTÁRIO. // V1.4.2';
+                if (state.gameMode === 'phase' && state.currentPhase < 30) {
+                    nextBtn.textContent = `PRÓXIMA FASE (ARQ-${String(state.currentPhase + 1).padStart(2, '0')}) →`;
+                    nextBtn.classList.remove('hidden');
+                } else nextBtn.classList.add('hidden');
+            } else {
+                statusBox.className = 'dw-red p-3 text-center';
+                title.textContent = '× [ INTRUSÃO DETECTADA ] ×';
+                sub.textContent = 'TERMINAL BLOQUEADO POR CONTRAMEDIDA';
+                secretCaption.textContent = 'SENHA REAL REVELADA // ACESSO EXPIRADO';
+                progressRow.classList.add('hidden');
+                telemetryBox.innerHTML = `<div>• SISTEMA ISOLADO — PROTOCOLO CORVUS ATIVADO</div><div>• TENTATIVAS REALIZADAS: ${attemptsCount}</div><div>• MOTIVO: ${subtitle}</div><div>• RASTREAMENTO DO OPERADOR: 100% CONCLUÍDO</div>`;
+                openFileBtn.classList.add('hidden'); nextBtn.classList.add('hidden'); retryBtn.classList.remove('hidden');
+                footerNote.textContent = 'ASSINATURA DE ACESSO EXPIRADA. SESSÃO REINICIADA. // V1.4.2';
+            }
+            document.getElementById('gameOverModal').classList.remove('hidden');
+        }
+        function nextPhaseAction() { document.getElementById('gameOverModal').classList.add('hidden'); startPhase(state.currentPhase + 1); }
+        function playAgainAction() {
+            document.getElementById('gameOverModal').classList.add('hidden');
+            if (state.gameMode === 'phase') startPhase(state.currentPhase);
+            else if (state.gameMode === 'mp') openMultiplayerLobby();
+            else openFreePlaySetup();
+        }
+        function backToMenuFromGameOver() {
+            document.getElementById('gameOverModal').classList.add('hidden');
+            if (state.gameMode === 'phase') openFasesMenu();
+            else changeScreen('screen-menu');
+        }
+        function updateStats(won) {
+            let wins = parseInt(localStorage.getItem('senha_wins') || '0', 10);
+            let games = parseInt(localStorage.getItem('senha_games') || '0', 10);
+            games++; if (won) wins++;
+            localStorage.setItem('senha_wins', String(wins));
+            localStorage.setItem('senha_games', String(games));
+            loadProfile();
+        }
+        function saveProfileName() { localStorage.setItem('senha_operator_name', document.getElementById('profile-name').value); }
+        function loadProfile() {
+            const savedName = localStorage.getItem('senha_operator_name');
+            if (savedName) document.getElementById('profile-name').value = savedName;
+            const wins = parseInt(localStorage.getItem('senha_wins') || '0', 10);
+            const games = parseInt(localStorage.getItem('senha_games') || '0', 10);
+            document.getElementById('statWins').textContent = wins;
+            document.getElementById('statRate').textContent = (games > 0 ? Math.round((wins / games) * 100) : 0) + '%';
+        }
+
+        // Desbloqueia o áudio após a primeira interação do operador.
+        // Navegadores móveis bloqueiam áudio automático antes de um gesto do usuário.
+        let corvusAudioBooted = false;
+        function unlockCorvusAudio(event) {
+            if (corvusAudioBooted) return;
+            corvusAudioBooted = true;
+            SoundFX.init();
+            const clickedLogo = event && event.target && event.target.closest && event.target.closest('#corvusLogo');
+            // Ao clicar na logo pela primeira vez, toca apenas o glitch solicitado.
+            if (state.sfxEnabled && !clickedLogo) SoundFX.boot();
+            if (state.ambientEnabled) SoundFX.startAmbient();
+        }
+        document.addEventListener('pointerdown', unlockCorvusAudio, { once: true, capture: true });
+        document.addEventListener('keydown', unlockCorvusAudio, { once: true, capture: true });
+
+
+        // Efeito glitch original da logo CORVUS (áudio fornecido pelo usuário).
+        const corvusLogoGlitch = new Audio('data:audio/mpeg;base64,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');
+        corvusLogoGlitch.preload = 'auto';
+        corvusLogoGlitch.volume = 0.85;
+
+        function playLogoGlitch() {
+            try {
+                corvusLogoGlitch.pause();
+                corvusLogoGlitch.currentTime = 0;
+                const playback = corvusLogoGlitch.play();
+                if (playback && typeof playback.catch === 'function') {
+                    playback.catch(() => {});
+                }
+            } catch (_) {}
+        }
+
+        // Inicialização
+        applyFontScale();
+        applyNumberScale();
+        applyAudioAndHapticUI();
+        setDifficulty(2);
+        setDigits(4);
+        loadProfile();
+        startLogoAnimation();
+    </script>
 </body>
 </html>
